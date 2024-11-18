@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "meridian-ai"
+version = "1.0.0"
+description = "World-First AI uniting 11 exact symbolic truth engines (RIFT, STRATA, PARALLAX, KEEL, FULCRUM, PRISM, UMBRA, VIGIL, EPOCH, CONCORD, QUOTIENT) with ChronoWeave, RIS, NEXUS AI and MCP"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+dependencies = [
+    "rift-worlds>=0.1,<0.2",
+    "parallax-probes>=0.1,<0.2",
+    "strata-observations>=0.1,<0.2",
+]
+
+[tool.setuptools]
+packages = [
+    "keel",
+    "fulcrum",
+    "prism",
+    "umbra",
+    "vigil",
+    "epoch",
+    "concord",
+    "quotient",
+    "meridian",
+]
+
+[project.scripts]
+meridian = "meridian.__main__:main"
+keel = "keel.__main__:main"
+fulcrum = "fulcrum.__main__:main"
+prism = "prism.__main__:main"
+umbra = "umbra.__main__:main"
+vigil = "vigil.__main__:main"
+epoch = "epoch.__main__:main"
+concord = "concord.__main__:main"
+quotient = "quotient.__main__:main"
