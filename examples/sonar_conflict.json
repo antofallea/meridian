@@ -1,0 +1,22 @@
+{
+  "title": "Sonar Conflict",
+  "atoms": ["iris", "nox", "disk_i", "disk_n", "beacon", "drift"],
+  "hard_rules": {
+    "one_sender": {"one": ["iris", "nox"]},
+    "single_copy": {"not": {"all": ["disk_i", "disk_n"]}},
+    "beacon_needs_sender": {"implies": ["beacon", {"any": ["iris", "nox"]}]}
+  },
+  "assumptions": {
+    "sonar_iris": {"expr": "iris", "value": true, "weight": 3, "source": "calibrated_sonar"},
+    "noisy_nox": {"expr": "nox", "value": true, "weight": 1, "source": "relay_echo"},
+    "disk_iris_read": {"expr": "disk_i", "value": true, "weight": 2, "source": "decoder_a"},
+    "disk_nox_read": {"expr": "disk_n", "value": true, "weight": 2, "source": "decoder_b"},
+    "beacon_seen": {"expr": "beacon", "value": true, "weight": 4, "source": "surface_buoy"}
+  },
+  "questions": {
+    "sender_is_iris": "iris",
+    "archive_on_sender": {"any": [{"all": ["iris", "disk_i"]}, {"all": ["nox", "disk_n"]}]},
+    "any_archive": {"any": ["disk_i", "disk_n"]},
+    "beacon_active": "beacon"
+  }
+}
