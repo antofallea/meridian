@@ -1,0 +1,51 @@
+{
+  "title": "Deep Rescue",
+  "atoms": ["iris", "nox", "disk_i", "disk_n", "mine_i", "mine_n"],
+  "rules": {
+    "one_sender": {"one": ["iris", "nox"]},
+    "single_copy": {"not": {"all": ["disk_i", "disk_n"]}},
+    "not_both_mined": {"not": {"all": ["mine_i", "mine_n"]}}
+  },
+  "actions": {
+    "abort": {
+      "description": "Abort dive safely with zero salvage",
+      "base": 0,
+      "safe_if": true,
+      "terms": []
+    },
+    "salvage_iris": {
+      "description": "Send ROV to IRIS (requires no mine at IRIS)",
+      "base": -2,
+      "safe_if": {"not": "mine_i"},
+      "terms": [
+        {"expr": "disk_i", "value": 15, "label": "archive_recovered"},
+        {"expr": "iris", "value": 4, "label": "beacon_bonus"}
+      ]
+    },
+    "salvage_nox": {
+      "description": "Send ROV to NOX (requires no mine at NOX)",
+      "base": -2,
+      "safe_if": {"not": "mine_n"},
+      "terms": [
+        {"expr": "disk_n", "value": 15, "label": "archive_recovered"},
+        {"expr": "nox", "value": 4, "label": "beacon_bonus"}
+      ]
+    },
+    "surface_relay": {
+      "description": "Always-safe acoustic relay (strictly dominates abort)",
+      "base": 2,
+      "safe_if": true,
+      "terms": [
+        {"expr": {"any": ["iris", "nox"]}, "value": 1, "label": "signal_logged"}
+      ]
+    }
+  },
+  "probes": {
+    "scan_mine_i": {"expr": "mine_i", "cost": 2, "prompt": "Mine present at IRIS?"},
+    "scan_mine_n": {"expr": "mine_n", "cost": 2, "prompt": "Mine present at NOX?"},
+    "ping_iris": {"expr": "iris", "cost": 1, "prompt": "IRIS is the sender?"},
+    "check_disk_i": {"expr": "disk_i", "cost": 2, "prompt": "Archive intact on IRIS?"},
+    "check_disk_n": {"expr": "disk_n", "cost": 2, "prompt": "Archive intact on NOX?"}
+  },
+  "budget": 6
+}
