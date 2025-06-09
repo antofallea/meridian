@@ -1,0 +1,28 @@
+{
+  "title": "Submarine Reactor Trip (Confounding & Guaranteed Control)",
+  "exogenous": ["u_surge", "u_pump_fault", "u_backup_ready"],
+  "background_rules": {},
+  "equations": {
+    "alarm": {"any": ["u_surge", "u_pump_fault"]},
+    "coolant_ok": {"all": [{"not": "u_pump_fault"}, {"not": "manual_shutoff"}]},
+    "manual_shutoff": "u_surge",
+    "backup_engaged": {"all": ["u_backup_ready", "alarm"]},
+    "core_safe": {"any": ["coolant_ok", "backup_engaged"]}
+  },
+  "evidence": {
+    "alarm": true,
+    "core_safe": false
+  },
+  "do": {
+    "manual_shutoff": false
+  },
+  "levers": {
+    "manual_shutoff": {"cost": 1, "values": [false, true]},
+    "backup_engaged": {"cost": 2, "values": [true]},
+    "coolant_ok": {"cost": 4, "values": [true]}
+  },
+  "queries": {
+    "core_safe": "core_safe",
+    "coolant_ok": "coolant_ok"
+  }
+}
