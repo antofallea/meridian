@@ -1,0 +1,41 @@
+{
+  "title": "Noisy Sonar Credal Assessment (Imprecise Priors & Dilation)",
+  "atoms": ["fault", "alarm_ok", "false_pos", "coin_fair", "bias_sensor"],
+  "rules": {
+    "alarm_def": {
+      "iff": [
+        "alarm_ok",
+        {"any": ["fault", "false_pos"]}
+      ]
+    }
+  },
+  "intervals": {
+    "fault": ["1/10", "3/10"],
+    "false_pos": ["1/20", "1/5"],
+    "alarm_ok": ["1/2", "1/2"],
+    "coin_fair": ["1/2", "1/2"],
+    "bias_sensor": ["1/10", "9/10"]
+  },
+  "evidence": "alarm_ok",
+  "questions": {
+    "real_fault": "fault",
+    "false_alarm": {"all": [{"not": "fault"}, "false_pos"]}
+  },
+  "actions": {
+    "ignore_alarm": {
+      "base": 0,
+      "safe_if": true,
+      "terms": [{"expr": "fault", "value": -20}]
+    },
+    "inspect_subsystem": {
+      "base": -4,
+      "safe_if": true,
+      "terms": [{"expr": "fault", "value": 2}]
+    },
+    "emergency_shutdown": {
+      "base": -8,
+      "safe_if": true,
+      "terms": [{"expr": "fault", "value": 6}]
+    }
+  }
+}
