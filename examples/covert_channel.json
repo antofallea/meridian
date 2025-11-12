@@ -1,0 +1,46 @@
+{
+  "title": "Covert Channel & Strategic Defense (Epistemic Privacy + Stackelberg)",
+  "atoms": ["secret", "key", "cipher"],
+  "rules": {
+    "otp": {"iff": ["cipher", {"xor": ["secret", "key"]}]}
+  },
+  "agents": {
+    "alice": ["secret", "key"],
+    "bob": ["key"],
+    "eve": []
+  },
+  "queries": {
+    "distributed_alice_bob_know_secret": {"D": [["alice", "bob"], "secret"]},
+    "bob_alone_knows_secret": {"Kw": ["bob", "secret"]},
+    "eve_knows_secret": {"Kw": ["eve", "secret"]},
+    "common_knowledge_otp": {"C": [["alice", "bob", "eve"], {"iff": ["cipher", {"xor": ["secret", "key"]}]}]}
+  },
+  "disclosures": {
+    "send_ciphertext": {
+      "message": "cipher",
+      "secret": "secret",
+      "recipient": "bob",
+      "adversary": "eve"
+    },
+    "leak_plaintext": {
+      "message": "secret",
+      "secret": "secret",
+      "recipient": "bob",
+      "adversary": "eve"
+    }
+  },
+  "game": {
+    "defender_actions": ["patrol_north", "patrol_south", "honeypot"],
+    "adversary_actions": ["probe_north", "probe_south"],
+    "defender_payoffs": [
+      [5, -4],
+      [-4, 5],
+      [2, 1]
+    ],
+    "adversary_payoffs": [
+      [-5, 4],
+      [4, -5],
+      [0, -1]
+    ]
+  }
+}
