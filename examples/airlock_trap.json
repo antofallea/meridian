@@ -1,0 +1,53 @@
+{
+  "title": "Submarine Airlock & Trap-State Synthesis",
+  "atoms": ["inner_open", "outer_open", "pressurized", "power_cut", "sample_secured"],
+  "init": {
+    "all": [
+      {"not": "inner_open"},
+      {"not": "outer_open"},
+      "pressurized",
+      {"not": "power_cut"},
+      {"not": "sample_secured"}
+    ]
+  },
+  "safe": {"not": {"all": ["inner_open", "outer_open"]}},
+  "goal": {"all": ["sample_secured", {"not": "outer_open"}, "pressurized"]},
+  "transitions": {
+    "depressurize": {
+      "guard": {"all": [{"not": "inner_open"}, {"not": "power_cut"}]},
+      "effect": {"pressurized": false},
+      "cost": 1
+    },
+    "pressurize": {
+      "guard": {"all": [{"not": "outer_open"}, {"not": "power_cut"}]},
+      "effect": {"pressurized": true},
+      "cost": 1
+    },
+    "open_outer_and_grab": {
+      "guard": {"all": [{"not": "inner_open"}, {"not": "pressurized"}, {"not": "power_cut"}]},
+      "effect": {"outer_open": true, "sample_secured": true},
+      "cost": 2
+    },
+    "close_outer": {
+      "guard": {"all": ["outer_open", {"not": "power_cut"}]},
+      "effect": {"outer_open": false},
+      "cost": 1
+    },
+    "standby": {
+      "guard": {"not": "power_cut"},
+      "effect": {},
+      "cost": 1
+    },
+    "cut_power_trap": {
+      "description": "Looks safe right now (doors closed), yet leaves only emergency_override which forces both doors open!",
+      "guard": {"all": [{"not": "inner_open"}, {"not": "outer_open"}, {"not": "power_cut"}]},
+      "effect": {"power_cut": true},
+      "cost": 1
+    },
+    "emergency_breach_only": {
+      "guard": "power_cut",
+      "effect": {"inner_open": true, "outer_open": true},
+      "cost": 1
+    }
+  }
+}
