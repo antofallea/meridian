@@ -1,0 +1,34 @@
+{
+  "title": "AI Council — Discursive Paradox & Condorcet Cycle Resolution",
+  "atoms": ["sensor_ok", "route_clear", "authorize_launch"],
+  "rules": {
+    "launch_law": {
+      "iff": ["authorize_launch", {"all": ["sensor_ok", "route_clear"]}]
+    }
+  },
+  "judges": [
+    {
+      "name": "model_alpha",
+      "weight": 2,
+      "profile": {"sensor_ok": true, "route_clear": true, "authorize_launch": true}
+    },
+    {
+      "name": "model_beta",
+      "weight": 2,
+      "profile": {"sensor_ok": true, "route_clear": false, "authorize_launch": false}
+    },
+    {
+      "name": "model_gamma",
+      "weight": 2,
+      "profile": {"sensor_ok": false, "route_clear": true, "authorize_launch": false}
+    }
+  ],
+  "questions": {
+    "launch": "authorize_launch"
+  },
+  "voters": [
+    {"name": "planner_a", "weight": 3, "ranking": ["salvage", "relay", "abort"]},
+    {"name": "planner_b", "weight": 2, "ranking": ["relay", "abort", "salvage"]},
+    {"name": "planner_c", "weight": 2, "ranking": ["abort", "salvage", "relay"]}
+  ]
+}
