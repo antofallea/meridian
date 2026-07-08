@@ -1,0 +1,64 @@
+{
+  "title": "Compressed Airlock & Symmetry Quotient",
+  "atoms": ["iris", "nox", "disk_i", "disk_n", "current", "temp_ok"],
+  "rules": {
+    "one_sender": {"one": ["iris", "nox"]},
+    "single_copy": {"not": {"all": ["disk_i", "disk_n"]}}
+  },
+  "hide": ["current", "temp_ok"],
+  "questions": {
+    "sender_is_iris": "iris",
+    "archive_on_sender": {"any": [{"all": ["iris", "disk_i"]}, {"all": ["nox", "disk_n"]}]}
+  },
+  "temporal": {
+    "atoms": ["inner_open", "outer_open", "pressurized", "power_cut", "sample_secured", "led_blink"],
+    "init": {
+      "all": [
+        {"not": "inner_open"},
+        {"not": "outer_open"},
+        "pressurized",
+        {"not": "power_cut"},
+        {"not": "sample_secured"}
+      ]
+    },
+    "safe": {"not": {"all": ["inner_open", "outer_open"]}},
+    "goal": {"all": ["sample_secured", {"not": "outer_open"}, "pressurized"]},
+    "transitions": {
+      "depressurize": {
+        "guard": {"all": [{"not": "inner_open"}, {"not": "power_cut"}]},
+        "effect": {"pressurized": false, "led_blink": "nondet"},
+        "cost": 1
+      },
+      "pressurize": {
+        "guard": {"all": [{"not": "outer_open"}, {"not": "power_cut"}]},
+        "effect": {"pressurized": true, "led_blink": "nondet"},
+        "cost": 1
+      },
+      "open_outer_and_grab": {
+        "guard": {"all": [{"not": "inner_open"}, {"not": "pressurized"}, {"not": "power_cut"}]},
+        "effect": {"outer_open": true, "sample_secured": true, "led_blink": "nondet"},
+        "cost": 2
+      },
+      "close_outer": {
+        "guard": {"all": ["outer_open", {"not": "power_cut"}]},
+        "effect": {"outer_open": false, "led_blink": "nondet"},
+        "cost": 1
+      },
+      "standby": {
+        "guard": {"not": "power_cut"},
+        "effect": {"led_blink": {"not": "led_blink"}},
+        "cost": 1
+      },
+      "cut_power_trap": {
+        "guard": {"all": [{"not": "inner_open"}, {"not": "outer_open"}, {"not": "power_cut"}]},
+        "effect": {"power_cut": true},
+        "cost": 1
+      },
+      "emergency_breach_only": {
+        "guard": "power_cut",
+        "effect": {"inner_open": true, "outer_open": true},
+        "cost": 1
+      }
+    }
+  }
+}
