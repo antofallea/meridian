@@ -1,0 +1,153 @@
+{
+  "title": "Abyssal Station — Full 11-Engine World",
+  "atoms": ["iris", "nox", "disk_i", "disk_n", "mine_i", "mine_n"],
+  "hard_rules": {
+    "one_sender": {"one": ["iris", "nox"]},
+    "single_copy": {"not": {"all": ["disk_i", "disk_n"]}},
+    "not_both_mined": {"not": {"all": ["mine_i", "mine_n"]}}
+  },
+  "source_weights": {
+    "calibrated_sonar": 4,
+    "noisy_relay": 1,
+    "hull_lidar": 3
+  },
+  "credal_intervals": {
+    "iris": ["2/5", "3/5"],
+    "nox": ["2/5", "3/5"],
+    "disk_i": ["1/5", "3/5"],
+    "disk_n": ["1/5", "3/5"],
+    "mine_i": ["1/10", "3/10"],
+    "mine_n": ["1/10", "3/10"]
+  },
+  "agents": {
+    "operator": ["iris", "mine_i"],
+    "rov_ai": ["disk_i", "disk_n"],
+    "eavesdropper": ["iris"]
+  },
+  "judges": [
+    {"name": "ai_scout", "weight": 3, "profile": {"iris": true, "nox": false, "disk_i": true, "disk_n": false, "mine_i": false, "mine_n": false}},
+    {"name": "ai_sonar", "weight": 2, "profile": {"iris": true, "nox": false, "disk_i": false, "disk_n": true, "mine_i": false, "mine_n": false}},
+    {"name": "ai_lidar", "weight": 2, "profile": {"iris": true, "nox": false, "disk_i": true, "disk_n": false, "mine_i": false, "mine_n": true}}
+  ],
+  "voters": [
+    {"name": "planner_a", "weight": 3, "ranking": ["salvage_iris", "surface_relay", "abort"]},
+    {"name": "planner_b", "weight": 2, "ranking": ["surface_relay", "abort", "salvage_iris"]},
+    {"name": "planner_c", "weight": 2, "ranking": ["abort", "salvage_iris", "surface_relay"]}
+  ],
+  "questions": {
+    "sender_is_iris": "iris",
+    "archive_on_sender": {"any": [{"all": ["iris", "disk_i"]}, {"all": ["nox", "disk_n"]}]},
+    "iris_safe": {"not": "mine_i"}
+  },
+  "probes": {
+    "ping_iris": {"expr": "iris", "cost": 1, "prompt": "IRIS is emitting?"},
+    "ping_nox": {"expr": "nox", "cost": 1, "prompt": "NOX is emitting?"},
+    "scan_mine_i": {"expr": "mine_i", "cost": 2, "prompt": "Mine detected at IRIS?"},
+    "scan_mine_n": {"expr": "mine_n", "cost": 2, "prompt": "Mine detected at NOX?"},
+    "check_disk_i": {"expr": "disk_i", "cost": 2, "prompt": "Intact archive on IRIS?"}
+  },
+  "actions": {
+    "abort": {"base": 0, "safe_if": true, "terms": []},
+    "surface_relay": {"base": 2, "safe_if": true, "terms": [{"expr": {"any": ["iris", "nox"]}, "value": 1}]},
+    "salvage_iris": {
+      "base": -2,
+      "safe_if": {"not": "mine_i"},
+      "terms": [{"expr": "disk_i", "value": 15}, {"expr": "iris", "value": 4}]
+    },
+    "salvage_nox": {
+      "base": -2,
+      "safe_if": {"not": "mine_n"},
+      "terms": [{"expr": "disk_n", "value": 15}, {"expr": "nox", "value": 4}]
+    }
+  },
+  "budget": 6,
+  "initial_observations": [
+    {"probe": "ping_iris", "answer": true, "source": "calibrated_sonar"},
+    {"probe": "ping_nox", "answer": true, "source": "noisy_relay"}
+  ],
+  "causal": {
+    "exogenous": ["u_surge", "u_pump_fault", "u_backup_ready"],
+    "equations": {
+      "alarm": {"any": ["u_surge", "u_pump_fault"]},
+      "manual_shutoff": "u_surge",
+      "coolant_ok": {"all": [{"not": "u_pump_fault"}, {"not": "manual_shutoff"}]},
+      "backup_engaged": {"all": ["u_backup_ready", "alarm"]},
+      "core_safe": {"any": ["coolant_ok", "backup_engaged"]}
+    },
+    "levers": {
+      "manual_shutoff": {"cost": 1, "values": [false, true]},
+      "backup_engaged": {"cost": 2, "values": [true]},
+      "coolant_ok": {"cost": 4, "values": [true]}
+    }
+  },
+  "game": {
+    "defender_actions": ["patrol_north", "patrol_south", "honeypot"],
+    "adversary_actions": ["probe_north", "probe_south"],
+    "defender_payoffs": [[5, -4], [-4, 5], [2, 1]],
+    "adversary_payoffs": [[-5, 4], [4, -5], [0, -1]]
+  },
+  "temporal": {
+    "atoms": ["inner_open", "outer_open", "pressurized", "power_cut", "sample_secured", "led_blink"],
+    "init": {
+      "all": [
+        {"not": "inner_open"},
+        {"not": "outer_open"},
+        "pressurized",
+        {"not": "power_cut"},
+        {"not": "sample_secured"}
+      ]
+    },
+    "safe": {"not": {"all": ["inner_open", "outer_open"]}},
+    "goal": {"all": ["sample_secured", {"not": "outer_open"}, "pressurized"]},
+    "transitions": {
+      "depressurize": {
+        "guard": {"all": [{"not": "inner_open"}, {"not": "power_cut"}]},
+        "effect": {"pressurized": false, "led_blink": "nondet"},
+        "cost": 1
+      },
+      "pressurize": {
+        "guard": {"all": [{"not": "outer_open"}, {"not": "power_cut"}]},
+        "effect": {"pressurized": true, "led_blink": "nondet"},
+        "cost": 1
+      },
+      "open_outer_and_grab": {
+        "guard": {"all": [{"not": "inner_open"}, {"not": "pressurized"}, {"not": "power_cut"}]},
+        "effect": {"outer_open": true, "sample_secured": true, "led_blink": "nondet"},
+        "cost": 2
+      },
+      "close_outer": {
+        "guard": {"all": ["outer_open", {"not": "power_cut"}]},
+        "effect": {"outer_open": false, "led_blink": "nondet"},
+        "cost": 1
+      },
+      "standby": {
+        "guard": {"not": "power_cut"},
+        "effect": {"led_blink": {"not": "led_blink"}},
+        "cost": 1
+      },
+      "cut_power_trap": {
+        "guard": {"all": [{"not": "inner_open"}, {"not": "outer_open"}, {"not": "power_cut"}]},
+        "effect": {"power_cut": true},
+        "cost": 1
+      },
+      "emergency_breach_only": {
+        "guard": "power_cut",
+        "effect": {"inner_open": true, "outer_open": true},
+        "cost": 1
+      }
+    }
+  },
+  "causal_checks": {
+    "counterfactual_keep_running": {
+      "type": "counterfactual",
+      "evidence": {"alarm": true, "core_safe": false},
+      "do": {"manual_shutoff": false},
+      "query": "core_safe"
+    },
+    "guaranteed_core_recovery": {
+      "type": "control",
+      "evidence": {"alarm": true, "core_safe": false},
+      "goal": "core_safe"
+    }
+  }
+}
