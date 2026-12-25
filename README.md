@@ -13,6 +13,7 @@
 </p>
 
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-antofallea-meridian-2f262477/badge.svg)](https://www.tensorblock.co/mcp/servers/github-antofallea-meridian-2f262477)
+[![Listed in Awesome MCP Servers](https://sagargupta.online/awesome-mcp-servers/badge.svg)](https://sagargupta.online/awesome-mcp-servers/?q=MERIDIAN)
 
 <p align="left">
   <a href="https://github.com/TensorBlock/awesome-mcp-servers/pull/12455">
