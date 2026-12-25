@@ -15,6 +15,7 @@ Enforces zero-hallucination infinite-domain proof discovery:
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import re
 import tempfile
@@ -349,6 +350,166 @@ async def nexus_propose_tactic_async(
         await engine.client.aclose()
 
 
+_FENCE_RE = re.compile(r"```(?:lean4?|lean)?\s*\n(.*?)```", re.DOTALL | re.IGNORECASE)
+_BY_SPLIT_RE = re.compile(r":=\s*by\b(.*)", re.DOTALL)
+
+
+def extract_lean_tactics(raw_text: str) -> str:
+    """Extract a clean Lean 4 tactic proof body from an LLM completion."""
+    text = raw_text.strip()
+    # Strip <think>...</think> reasoning blocks if emitted by reasoning models (e.g., Qwen3)
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+    m_fence = _FENCE_RE.search(text)
+    if m_fence:
+        text = m_fence.group(1).strip()
+    m_by = _BY_SPLIT_RE.search(text)
+    if m_by:
+        text = m_by.group(1).strip()
+    # Remove any leading `by` token if the LLM started with `by\n  omega`
+    if text.startswith("by\n") or text.startswith("by "):
+        text = text[2:].strip()
+    lines = [ln.rstrip() for ln in text.splitlines() if ln.strip() and not ln.strip().startswith("--")]
+    return "\n".join(lines).strip()
+
+
+def make_nexus_llm_proposer(
+    *,
+    model: str = "qwen3-vl:2b-instruct",
+    base_url: str = "http://127.0.0.1:11434/v1",
+    budget_usd: float = 0.01,
+    max_llm_calls: int = 3,
+    temperature: float = 0.1,
+    timeout_s: float = 45.0,
+) -> tuple[ProposerFn, list[dict[str, Any]]]:
+    """Build a live NEXUS AI -> local Ollama LLM tactic proposer for `AxiomProver`.
+
+    Every call is preflight-checked and executed through `nexus_ai.engine.Engine`
+    with strict budget enforcement. Every proposed tactic MUST still pass the
+    AXIOM Lean 4 kernel + `#print axioms` gate before acceptance.
+    Returns `(proposer_fn, telemetry_log)`.
+    """
+    telemetry: list[dict[str, Any]] = []
+
+    def proposer(
+        obligation: ProofObligation,
+        attempts: list[ProofAttempt],
+        retrieved_lemmas: list[dict[str, Any]],
+    ) -> tuple[str, str] | None:
+        if len(telemetry) >= max_llm_calls:
+            return None
+        try:
+            from nexus_ai.engine import Engine
+            from nexus_ai.schema import Chat, Policy, Route
+        except ImportError:
+            telemetry.append({"status": "nexus_not_installed"})
+            return None
+
+        err_lines = [
+            f"- Attempt {a.step} (`{a.tactic_body}`) failed with {a.status}: {'; '.join(a.diagnostics[:2])}"
+            for a in attempts[-3:]
+        ]
+        lemma_ctx = [f"Verified lemma `{l['name']}` : {l['statement']}" for l in retrieved_lemmas]
+        prompt = (
+            "You are a Lean 4 theorem prover. Output ONLY the Lean 4 tactic lines that go AFTER `:= by` "
+            "(no explanations, no markdown, NO `sorry`, NO custom axioms).\n"
+            f"Theorem: theorem {obligation.name} : {obligation.statement} := by\n"
+        )
+        if err_lines:
+            prompt += "Prior Lean 4 compiler errors to fix:\n" + "\n".join(err_lines) + "\n"
+
+        import json
+        import httpx
+
+        safe_model = re.sub(r"[^a-zA-Z0-9._/-]", "-", model)[:96]
+        policy = Policy(
+            timeout_s=timeout_s,
+            routes=[
+                Route(
+                    name="ollama_local_lean",
+                    backend="local",
+                    url=base_url,
+                    model=safe_model,
+                    window=8192,
+                    input_per_m=0.0,
+                    output_per_m=0.0,
+                    latency_ms=800,
+                    quality={"general": 0.85, "code": 0.85, "math": 0.85, "lookup": 0.85},
+                )
+            ],
+        )
+        req = Chat.model_validate(
+            {
+                "model": "ollama_local_lean",
+                "max_tokens": 128,
+                "temperature": temperature,
+                "messages": [{"role": "user", "content": prompt}],
+                "nexus": {
+                    "local_only": True,
+                    "budget_usd": budget_usd,
+                    "quality": 0.5,
+                    "context": lemma_ctx,
+                },
+            }
+        )
+
+        class _OllamaTagTransport(httpx.AsyncBaseTransport):
+            """Rewrites NEXUS-safe model slug back to exact Ollama tag (e.g. `qwen3-vl:2b-instruct`)."""
+
+            def __init__(self, target_model: str):
+                self._inner = httpx.AsyncHTTPTransport()
+                self._target_model = target_model
+
+            async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+                if request.content:
+                    payload = json.loads(request.content.decode("utf-8"))
+                    if payload.get("model") == safe_model:
+                        payload["model"] = self._target_model
+                        body = json.dumps(payload).encode("utf-8")
+                        headers = dict(request.headers)
+                        headers["content-length"] = str(len(body))
+                        request = httpx.Request(
+                            request.method,
+                            request.url,
+                            headers=headers,
+                            content=body,
+                            extensions=request.extensions,
+                        )
+                return await self._inner.handle_async_request(request)
+
+            async def aclose(self) -> None:
+                await self._inner.aclose()
+
+        async def _call() -> dict[str, Any]:
+            transport = _OllamaTagTransport(model) if safe_model != model else None
+            engine = Engine(policy, transport=transport)
+            try:
+                return await engine.chat(req)
+            finally:
+                await engine.client.aclose()
+
+        try:
+            resp = asyncio.run(_call())
+            raw = resp["choices"][0]["message"]["content"]
+            tactic = extract_lean_tactics(raw)
+            telemetry.append(
+                {
+                    "status": "ok",
+                    "route": resp["nexus"]["route"],
+                    "cost_usd": resp["nexus"]["cost_usd"],
+                    "elapsed_ms": resp["nexus"]["elapsed_ms"],
+                    "proposed_tactic": tactic,
+                }
+            )
+            if tactic:
+                return (f"nexus_llm_{len(telemetry)}", tactic)
+            return None
+        except Exception as exc:  # pragma: no cover - graceful offline fallback
+            telemetry.append({"status": "backend_unavailable", "error": str(exc)})
+            return None
+
+    return proposer, telemetry
+
+
 class AxiomProver:
     """Autonomous Lean 4 formal proof-search engine with STRATA branching & LemmaMemory."""
 
@@ -584,6 +745,7 @@ class AxiomProver:
         """Autonomously prove a curriculum of lemmas where each verified theorem feeds the next!"""
         results: list[ProverResult] = []
         accumulated_lemmas: list[str] = []
+        accumulated_imports: list[str] = []
 
         with tempfile.TemporaryDirectory(prefix="meridian_curriculum_") as tmp:
             build_dir = Path(tmp)
@@ -592,8 +754,18 @@ class AxiomProver:
 
             for ob in obligations:
                 extra_src = "\n\n".join(accumulated_lemmas)
+                merged_imports = tuple(dict.fromkeys([*accumulated_imports, *ob.imports]))
+                eff_ob = ProofObligation(
+                    name=ob.name,
+                    statement=ob.statement,
+                    namespace=ob.namespace,
+                    imports=merged_imports,
+                    open_namespaces=ob.open_namespaces,
+                    context=ob.context,
+                    hint_tactics=ob.hint_tactics,
+                )
                 res = self._prove_with_build_dir(
-                    ob,
+                    eff_ob,
                     build_dir=build_dir if self.bridge.available() else None,
                     extra_lemmas_source=extra_src,
                     max_attempts=max_attempts_per_goal,
@@ -601,6 +773,9 @@ class AxiomProver:
                 )
                 results.append(res)
                 if res.proved and res.tactic_body is not None:
+                    for imp in ob.imports:
+                        if imp not in accumulated_imports:
+                            accumulated_imports.append(imp)
                     indented = "\n".join(f"  {ln}" for ln in res.tactic_body.splitlines())
                     accumulated_lemmas.append(
                         f"theorem {ob.name} : {ob.statement} := by\n{indented}"

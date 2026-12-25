@@ -264,8 +264,11 @@
       "PvsNP/Foundations.lean",
       "PvsNP/BooleanCircuits.lean",
       "PvsNP/CircuitLowerBounds.lean",
+      "PvsNP/DecisionTrees.lean",
+      "PvsNP/CookLevin.lean",
       "PvsNP/Diagonalization.lean",
       "PvsNP/ProofComplexity.lean",
+      "PvsNP/ProofWidth.lean",
       "PvsNP/Barriers.lean"
     ],
     "theorem_to_probe": {}

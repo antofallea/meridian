@@ -9,6 +9,7 @@ from rift import LimitExceeded
 from .agent import MeridianAI
 from .kernel import WorldKernel, load_world
 from .mcp_server import serve_stdio
+from .stress_test import run_p_vs_np_stress_test
 
 
 def main():
@@ -42,6 +43,13 @@ def main():
     p_prove.add_argument("--max-attempts", type=int, default=16)
     p_prove.add_argument("--constructive", action="store_true")
 
+    p_st = sub.add_parser("stress-test", help="Run the 12-engine P vs NP strategy stress-test (Williams + GCT + BGS control)")
+    p_st.add_argument("world", type=Path)
+    p_st.add_argument("--no-lean", action="store_true")
+    p_st.add_argument("--no-prover", action="store_true")
+    p_st.add_argument("--nexus-llm", action="store_true", help="Route tactic proposals through live NEXUS AI -> local Ollama")
+    p_st.add_argument("--ollama-model", default="qwen3-vl:2b-instruct")
+
     p_mcp = sub.add_parser("mcp", help="Run the zero-dependency stdio MCP server on a world file")
     p_mcp.add_argument("world", type=Path)
 
@@ -63,6 +71,17 @@ def main():
                 audit = ai.audit_lean_library(constructive=args.constructive)
                 print(json.dumps(audit, indent=2, ensure_ascii=False))
                 return
+
+        if args.cmd == "stress-test":
+            report = run_p_vs_np_stress_test(
+                args.world,
+                run_lean=not args.no_lean,
+                run_prover=not args.no_prover,
+                use_nexus_llm=args.nexus_llm,
+                ollama_model=args.ollama_model,
+            )
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+            return
 
         if args.cmd == "prove":
             with MeridianAI(spec) as ai:

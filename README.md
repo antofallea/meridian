@@ -36,7 +36,7 @@ Built cleanly on top of the sibling [RIFT](https://github.com/antofallea/rift), 
 | **EPOCH** | What holds *forever* ($AG$), what is the shortest safe plan ($EF$), and which safe states are *traps*? | Exact temporal verification ($AG, EF, AF$), shortest counterexamples, trap-free infinite-horizon synthesis ($\nu Z$) |
 | **CONCORD** | How do multiple AIs agree without Majority or Condorcet paradoxes? | $O(|\text{ROBDD}|)$ Kemeny-Hamming judgment aggregation, Discursive Paradox detection, Condorcet, Kemeny-Young, Schulze, manipulation audit |
 | **QUOTIENT** | How small can a world be compressed without losing *any* relevant truth? | ROBDD existential projection ($\exists H. S$), decision-irrelevance, swap symmetries, strong bisimulation quotient ($M / {\sim}$) |
-| **AXIOM** | Does an infinite-domain theorem hold for *all* $n \in \mathbb{N}$ without `sorry` or hidden axioms? | Live Lean 4 kernel bridge, `#print axioms` anti-cheat audit, autonomous `STRATA`+`LemmaMemory` proof-search loop, 6-module / 59-theorem `PvsNP` library (incl. exponential `PARITY` depth-2 lower bounds, `PHP_n`, Time Hierarchy, Cook–Reckhow, BGS/RR/AW barriers) |
+| **AXIOM** | Does an infinite-domain theorem hold for *all* $n \in \mathbb{N}$ without `sorry` or hidden axioms? | Live Lean 4 kernel bridge, `#print axioms` anti-cheat audit, autonomous `STRATA`+`ChronoWeave`+`NEXUS AI`/Ollama proof-search loop, **9-module / 76-theorem `PvsNP` library** (Cook–Levin `Circuit-SAT ≤_p 3-SAT`, exponential `PARITY` depth-2 & decision-tree lower bounds, Restrictions/Switching Lemma foundations, `PHP_n`, Time Hierarchy, Cook–Reckhow, BSW Proof Width, BGS/RR/AW barriers) |
 | **MERIDIAN** | How do all 12 engines + soft AI (`ChronoWeave`, `RIS`, `NEXUS AI`) operate as one AI? | `WorldKernel`, `MeridianAI` orchestrator with anti-hallucination/safety/privacy/formal-proof gates, live Soft↔Hard bridges, 16-tool stdio MCP server |
 
 ---
@@ -50,6 +50,7 @@ export PYTHONPATH=../rift:../parallax:../strata:.
 python3 -m meridian verdict examples/abyssal_station.json
 python3 -m meridian certify examples/abyssal_station.json --criterion minimax_regret
 python3 -m meridian lean-audit examples/p_vs_np_world.json
+python3 -m meridian stress-test examples/p_vs_np_world.json
 python3 -m meridian prove examples/p_vs_np_world.json --name auto_le --statement "∀ a : Nat, a ≤ a + 2"
 python3 -m axiom verify lean/
 python3 -m unittest discover -s tests -v

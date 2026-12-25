@@ -178,6 +178,12 @@ def _locate_lean(explicit: str | Path | None = None) -> str | None:
     elan_bin = Path.home() / ".elan" / "bin" / "lean"
     if elan_bin.is_file():
         return str(elan_bin)
+    local_bin = Path.home() / ".local" / "bin" / "lean"
+    if local_bin.is_file():
+        return str(local_bin)
+    local_share = Path.home() / ".local" / "share" / "lean4" / "bin" / "lean"
+    if local_share.is_file():
+        return str(local_share)
     tmp_lean = Path("/tmp/lean4/bin/lean")
     if tmp_lean.is_file():
         return str(tmp_lean)

@@ -29,6 +29,8 @@ from .prover import (
     ProofAttempt,
     ProofObligation,
     ProverResult,
+    extract_lean_tactics,
+    make_nexus_llm_proposer,
     nexus_propose_tactic_async,
 )
 
@@ -48,6 +50,8 @@ __all__ = [
     "audit_proof_strategy",
     "discover_theorems",
     "emit_obligation",
+    "extract_lean_tactics",
+    "make_nexus_llm_proposer",
     "nexus_propose_tactic_async",
     "to_meridian_observations",
 ]
