@@ -90,9 +90,9 @@ class AxiomAndPvsNPTests(unittest.TestCase):
         if not bridge.available():
             self.skipTest("Lean 4 binary not installed in this environment")
 
-        # 1. Verify ALL 9 real Lean 4 P vs NP truth files!
+        # 1. Verify ALL 11 real Lean 4 P vs NP truth files!
         reports = bridge.verify_library(LEAN_ROOT)
-        self.assertEqual(len(reports), 9)
+        self.assertEqual(len(reports), 11)
         total_verified = 0
         for rep in reports:
             self.assertTrue(
@@ -102,8 +102,8 @@ class AxiomAndPvsNPTests(unittest.TestCase):
             self.assertEqual(rep.status, "verified")
             self.assertEqual(rep.rejected_theorems, [])
             total_verified += len(rep.verified_theorems)
-        # Ensure we verified the complete corpus of 76 real infinite-domain theorems
-        self.assertGreaterEqual(total_verified, 76)
+        # Ensure we verified the complete corpus of 92 real infinite-domain theorems
+        self.assertGreaterEqual(total_verified, 92)
 
         # 2. Anti-Cheat Test A: `sorry` MUST BE REJECTED!
         sorry_src = """

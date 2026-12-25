@@ -36,7 +36,7 @@ Built cleanly on top of the sibling [RIFT](https://github.com/antofallea/rift), 
 | **EPOCH** | What holds *forever* ($AG$), what is the shortest safe plan ($EF$), and which safe states are *traps*? | Exact temporal verification ($AG, EF, AF$), shortest counterexamples, trap-free infinite-horizon synthesis ($\nu Z$) |
 | **CONCORD** | How do multiple AIs agree without Majority or Condorcet paradoxes? | $O(|\text{ROBDD}|)$ Kemeny-Hamming judgment aggregation, Discursive Paradox detection, Condorcet, Kemeny-Young, Schulze, manipulation audit |
 | **QUOTIENT** | How small can a world be compressed without losing *any* relevant truth? | ROBDD existential projection ($\exists H. S$), decision-irrelevance, swap symmetries, strong bisimulation quotient ($M / {\sim}$) |
-| **AXIOM** | Does an infinite-domain theorem hold for *all* $n \in \mathbb{N}$ without `sorry` or hidden axioms? | Live Lean 4 kernel bridge, `#print axioms` anti-cheat audit, multi-step **Best-First & MCTS (PUCT) Neural-Symbolic Tree-Search Prover** over `STRATA` + `ChronoWeave` + `NEXUS AI` (local Ollama or cloud Lean prover APIs), **9-module / 76-theorem `PvsNP` library** (Cook–Levin `Circuit-SAT ≤_p 3-SAT`, exponential `PARITY` depth-2 & decision-tree lower bounds, Restrictions/Switching Lemma foundations, `PHP_n`, Time Hierarchy, Cook–Reckhow, BSW Proof Width, BGS/RR/AW barriers) |
+| **AXIOM** | Does an infinite-domain theorem hold for *all* $n \in \mathbb{N}$ without `sorry` or hidden axioms? | Live Lean 4 kernel bridge, `#print axioms` anti-cheat audit, multi-step **Best-First & MCTS (PUCT) Neural-Symbolic Tree-Search Prover** over `STRATA` + `ChronoWeave` + `NEXUS AI` (local Ollama or cloud Lean prover APIs), **11-module / 92-theorem `PvsNP` library** (concrete **Ben-Sasson–Wigderson Theorem 3.3** Width-Size Tradeoff, Williams faster-than-$2^n$ Clause-Branching `k-SAT`/`Circuit-SAT`, Cook–Levin `Circuit-SAT ≤_p 3-SAT`, exponential `PARITY` depth-2 & decision-tree lower bounds, Restrictions/Switching Lemma foundations, `PHP_n`, Time Hierarchy, Cook–Reckhow, BGS/RR/AW barriers) |
 | **MERIDIAN** | How do all 12 engines + soft AI (`ChronoWeave`, `RIS`, `NEXUS AI`) operate as one AI? | `WorldKernel`, `MeridianAI` orchestrator with anti-hallucination/safety/privacy/formal-proof gates, live Soft↔Hard bridges, 17-tool stdio MCP server |
 
 ---
@@ -51,6 +51,7 @@ python3 -m meridian verdict examples/abyssal_station.json
 python3 -m meridian certify examples/abyssal_station.json --criterion minimax_regret
 python3 -m meridian lean-audit examples/p_vs_np_world.json
 python3 -m meridian stress-test examples/p_vs_np_world.json
+python3 -m meridian williams-bench --vars 16 --trials 12
 python3 -m meridian tree-prove examples/p_vs_np_world.json --name swap_and --statement "∀ (A B : Prop), (A ∧ B) → (B ∧ A)" --mode mcts
 python3 -m axiom verify lean/
 python3 -m unittest discover -s tests -v

@@ -190,7 +190,7 @@ class ProverAndLowerBoundsTests(unittest.TestCase):
 
         # 3. Full 12-engine Research Stress-Test on Williams Method + GCT + BGS Control!
         report = run_p_vs_np_stress_test(PVSNP_WORLD, run_lean=True, run_prover=True)
-        self.assertEqual(report["lean_library_audit"]["verified_theorems_count"], 76)
+        self.assertEqual(report["lean_library_audit"]["verified_theorems_count"], 92)
         self.assertTrue(report["lean_library_audit"]["combined_soundness"])
 
         # Williams & GCT bypass all 3 barriers & pass FULCRUM safety, while `proof_valid` stays AMBIGUOUS_SPLIT!

@@ -269,6 +269,8 @@
       "PvsNP/Diagonalization.lean",
       "PvsNP/ProofComplexity.lean",
       "PvsNP/ProofWidth.lean",
+      "PvsNP/BSWTradeoff.lean",
+      "PvsNP/WilliamsMethod.lean",
       "PvsNP/Barriers.lean"
     ],
     "theorem_to_probe": {}

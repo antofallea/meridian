@@ -10,6 +10,7 @@ from .agent import MeridianAI
 from .kernel import WorldKernel, load_world
 from .mcp_server import serve_stdio
 from .stress_test import run_p_vs_np_stress_test
+from .williams_sat import benchmark_williams_3sat
 
 
 def main():
@@ -70,11 +71,27 @@ def main():
     p_st.add_argument("--nexus-llm", action="store_true", help="Route tactic proposals through live NEXUS AI -> local Ollama")
     p_st.add_argument("--ollama-model", default="qwen3-vl:2b-instruct")
 
+    p_wb = sub.add_parser("williams-bench", help="Benchmark the Lean-4-verified Williams clause-branching 3-SAT solver vs 2^n brute force")
+    p_wb.add_argument("--vars", type=int, default=16)
+    p_wb.add_argument("--trials", type=int, default=12)
+    p_wb.add_argument("--seed", type=int, default=42)
+
     p_mcp = sub.add_parser("mcp", help="Run the zero-dependency stdio MCP server on a world file")
     p_mcp.add_argument("world", type=Path)
 
     args = parser.parse_args()
     try:
+        if args.cmd == "williams-bench":
+            print(
+                json.dumps(
+                    benchmark_williams_3sat(
+                        num_vars=args.vars, trials=args.trials, seed=args.seed
+                    ),
+                    indent=2,
+                )
+            )
+            return
+
         spec = load_world(args.world)
         if args.cmd == "mcp":
             serve_stdio(spec)
