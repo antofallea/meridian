@@ -43,6 +43,26 @@ def main():
     p_prove.add_argument("--max-attempts", type=int, default=16)
     p_prove.add_argument("--constructive", action="store_true")
 
+    p_tree = sub.add_parser(
+        "tree-prove",
+        help="Multi-step Best-First / MCTS (PUCT) Lean 4 tree-search theorem prover",
+    )
+    p_tree.add_argument("world", type=Path)
+    p_tree.add_argument("--name", required=True)
+    p_tree.add_argument("--statement", required=True)
+    p_tree.add_argument("--mode", choices=["best_first", "mcts"], default="mcts")
+    p_tree.add_argument("--import", dest="imports", action="append", default=[])
+    p_tree.add_argument("--open", dest="opens", action="append", default=[])
+    p_tree.add_argument("--max-expansions", type=int, default=24)
+    p_tree.add_argument("--max-depth", type=int, default=8)
+    p_tree.add_argument("--branch-factor", type=int, default=8)
+    p_tree.add_argument("--nexus-llm", action="store_true")
+    p_tree.add_argument("--model", default="qwen3-vl:2b-instruct")
+    p_tree.add_argument("--base-url", default="http://127.0.0.1:11434/v1")
+    p_tree.add_argument("--backend", choices=["local", "cloud"], default="local")
+    p_tree.add_argument("--key-env")
+    p_tree.add_argument("--constructive", action="store_true")
+
     p_st = sub.add_parser("stress-test", help="Run the 12-engine P vs NP strategy stress-test (Williams + GCT + BGS control)")
     p_st.add_argument("world", type=Path)
     p_st.add_argument("--no-lean", action="store_true")
@@ -82,6 +102,27 @@ def main():
             )
             print(json.dumps(report, indent=2, ensure_ascii=False))
             return
+
+        if args.cmd == "tree-prove":
+            with MeridianAI(spec) as ai:
+                res = ai.tree_prove_lean(
+                    args.name,
+                    args.statement,
+                    mode=args.mode,
+                    imports=args.imports,
+                    open_namespaces=args.opens,
+                    max_expansions=args.max_expansions,
+                    max_depth=args.max_depth,
+                    branch_factor=args.branch_factor,
+                    constructive=args.constructive,
+                    use_nexus_llm=args.nexus_llm,
+                    model=args.model,
+                    base_url=args.base_url,
+                    backend=args.backend,
+                    key_env=args.key_env,
+                )
+                print(json.dumps(res, indent=2, ensure_ascii=False))
+                return
 
         if args.cmd == "prove":
             with MeridianAI(spec) as ai:

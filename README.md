@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+" />
   <img src="https://img.shields.io/badge/Core_Deps-Zero_(Stdlib_%2B_RIFT_Stack)-00c835?style=for-the-badge" alt="Zero Third-Party Core Dependencies" />
   <img src="https://img.shields.io/badge/Truth_Engines-12_Exact_Modules_(incl._Lean_4)-7c3aed?style=for-the-badge" alt="12 Exact Truth Engines" />
-  <img src="https://img.shields.io/badge/MCP-Stdio_Server_(16_Tools)-0ea5e9?style=for-the-badge" alt="MCP Server" />
+  <img src="https://img.shields.io/badge/MCP-Stdio_Server_(17_Tools)-0ea5e9?style=for-the-badge" alt="MCP Server" />
   <img src="https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge" alt="MIT License" />
 </p>
 
@@ -36,8 +36,8 @@ Built cleanly on top of the sibling [RIFT](https://github.com/antofallea/rift), 
 | **EPOCH** | What holds *forever* ($AG$), what is the shortest safe plan ($EF$), and which safe states are *traps*? | Exact temporal verification ($AG, EF, AF$), shortest counterexamples, trap-free infinite-horizon synthesis ($\nu Z$) |
 | **CONCORD** | How do multiple AIs agree without Majority or Condorcet paradoxes? | $O(|\text{ROBDD}|)$ Kemeny-Hamming judgment aggregation, Discursive Paradox detection, Condorcet, Kemeny-Young, Schulze, manipulation audit |
 | **QUOTIENT** | How small can a world be compressed without losing *any* relevant truth? | ROBDD existential projection ($\exists H. S$), decision-irrelevance, swap symmetries, strong bisimulation quotient ($M / {\sim}$) |
-| **AXIOM** | Does an infinite-domain theorem hold for *all* $n \in \mathbb{N}$ without `sorry` or hidden axioms? | Live Lean 4 kernel bridge, `#print axioms` anti-cheat audit, autonomous `STRATA`+`ChronoWeave`+`NEXUS AI`/Ollama proof-search loop, **9-module / 76-theorem `PvsNP` library** (Cook–Levin `Circuit-SAT ≤_p 3-SAT`, exponential `PARITY` depth-2 & decision-tree lower bounds, Restrictions/Switching Lemma foundations, `PHP_n`, Time Hierarchy, Cook–Reckhow, BSW Proof Width, BGS/RR/AW barriers) |
-| **MERIDIAN** | How do all 12 engines + soft AI (`ChronoWeave`, `RIS`, `NEXUS AI`) operate as one AI? | `WorldKernel`, `MeridianAI` orchestrator with anti-hallucination/safety/privacy/formal-proof gates, live Soft↔Hard bridges, 16-tool stdio MCP server |
+| **AXIOM** | Does an infinite-domain theorem hold for *all* $n \in \mathbb{N}$ without `sorry` or hidden axioms? | Live Lean 4 kernel bridge, `#print axioms` anti-cheat audit, multi-step **Best-First & MCTS (PUCT) Neural-Symbolic Tree-Search Prover** over `STRATA` + `ChronoWeave` + `NEXUS AI` (local Ollama or cloud Lean prover APIs), **9-module / 76-theorem `PvsNP` library** (Cook–Levin `Circuit-SAT ≤_p 3-SAT`, exponential `PARITY` depth-2 & decision-tree lower bounds, Restrictions/Switching Lemma foundations, `PHP_n`, Time Hierarchy, Cook–Reckhow, BSW Proof Width, BGS/RR/AW barriers) |
+| **MERIDIAN** | How do all 12 engines + soft AI (`ChronoWeave`, `RIS`, `NEXUS AI`) operate as one AI? | `WorldKernel`, `MeridianAI` orchestrator with anti-hallucination/safety/privacy/formal-proof gates, live Soft↔Hard bridges, 17-tool stdio MCP server |
 
 ---
 
@@ -51,7 +51,7 @@ python3 -m meridian verdict examples/abyssal_station.json
 python3 -m meridian certify examples/abyssal_station.json --criterion minimax_regret
 python3 -m meridian lean-audit examples/p_vs_np_world.json
 python3 -m meridian stress-test examples/p_vs_np_world.json
-python3 -m meridian prove examples/p_vs_np_world.json --name auto_le --statement "∀ a : Nat, a ≤ a + 2"
+python3 -m meridian tree-prove examples/p_vs_np_world.json --name swap_and --statement "∀ (A B : Prop), (A ∧ B) → (B ∧ A)" --mode mcts
 python3 -m axiom verify lean/
 python3 -m unittest discover -s tests -v
 ```
@@ -77,7 +77,7 @@ PYTHONPATH=../rift:../parallax:../strata:. ../nexus-ai/.venv/bin/python -m unitt
 
 ---
 
-## MCP Server (stdio — 16 tools)
+## MCP Server (stdio — 17 tools)
 
 ```json
 {
@@ -90,7 +90,7 @@ PYTHONPATH=../rift:../parallax:../strata:. ../nexus-ai/.venv/bin/python -m unitt
 }
 ```
 
-Exposed tools: `world_describe`, `world_certify`, `ai_verdict`, `ai_vet_claim`, `ai_vet_action`, `world_counterfactual`, `world_control`, `world_epistemic`, `world_privacy`, `world_temporal`, `world_concord`, `world_quotient`, `lean_verify_proof`, `lean_audit_library`, `lean_emit_obligation`, `lean_auto_prove`.
+Exposed tools: `world_describe`, `world_certify`, `ai_verdict`, `ai_vet_claim`, `ai_vet_action`, `world_counterfactual`, `world_control`, `world_epistemic`, `world_privacy`, `world_temporal`, `world_concord`, `world_quotient`, `lean_verify_proof`, `lean_audit_library`, `lean_emit_obligation`, `lean_auto_prove`, `lean_tree_prove`.
 
 ---
 

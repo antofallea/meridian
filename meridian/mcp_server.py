@@ -210,6 +210,29 @@ TOOLS = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "lean_tree_prove",
+        "description": "Multi-step Best-First or MCTS (PUCT) Lean 4 tree-search prover over live intermediate goal states, STRATA branches, transposition-table loop elimination, and optional NEXUS AI neural policy.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "statement": {"type": "string"},
+                "mode": {"type": "string", "enum": ["best_first", "mcts"]},
+                "imports": {"type": "array", "items": {"type": "string"}},
+                "open_namespaces": {"type": "array", "items": {"type": "string"}},
+                "hint_tactics": {"type": "array", "items": {"type": "string"}},
+                "max_expansions": {"type": "integer", "minimum": 1},
+                "max_depth": {"type": "integer", "minimum": 1},
+                "branch_factor": {"type": "integer", "minimum": 1},
+                "use_nexus_llm": {"type": "boolean"},
+                "model": {"type": "string"},
+                "constructive": {"type": "boolean"},
+            },
+            "required": ["name", "statement"],
+            "additionalProperties": False,
+        },
+    },
 ]
 
 
@@ -243,7 +266,7 @@ def handle_tool(spec: WorldSpec, name: str, args: dict[str, Any]) -> dict[str, A
             "lean_formal_enabled": spec.lean_library is not None,
         }
 
-    if name in ("ai_verdict", "ai_vet_claim", "ai_vet_action", "lean_verify_proof", "lean_audit_library", "lean_emit_obligation", "lean_auto_prove"):
+    if name in ("ai_verdict", "ai_vet_claim", "ai_vet_action", "lean_verify_proof", "lean_audit_library", "lean_emit_obligation", "lean_auto_prove", "lean_tree_prove"):
         with MeridianAI(spec) as ai:
             for obs in args.get("observations", []):
                 ai.ingest_observation(
@@ -276,6 +299,21 @@ def handle_tool(spec: WorldSpec, name: str, args: dict[str, Any]) -> dict[str, A
                     open_namespaces=args.get("open_namespaces"),
                     hint_tactics=args.get("hint_tactics"),
                     max_attempts=int(args.get("max_attempts", 16)),
+                    constructive=bool(args.get("constructive", False)),
+                )
+            if name == "lean_tree_prove":
+                return ai.tree_prove_lean(
+                    args["name"],
+                    args["statement"],
+                    mode=args.get("mode", "mcts"),
+                    imports=args.get("imports"),
+                    open_namespaces=args.get("open_namespaces"),
+                    hint_tactics=args.get("hint_tactics"),
+                    max_expansions=int(args.get("max_expansions", 24)),
+                    max_depth=int(args.get("max_depth", 8)),
+                    branch_factor=int(args.get("branch_factor", 8)),
+                    use_nexus_llm=bool(args.get("use_nexus_llm", False)),
+                    model=args.get("model", "qwen3-vl:2b-instruct"),
                     constructive=bool(args.get("constructive", False)),
                 )
             return {

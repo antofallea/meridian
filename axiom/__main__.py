@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .bridge import CONSTRUCTIVE_AXIOMS, STANDARD_AXIOMS, LeanBridge
 from .prover import AxiomProver, ProofObligation
+from .tree_prover import TreeSearchProver, make_nexus_step_policy
 
 
 def main() -> None:
@@ -40,6 +41,27 @@ def main() -> None:
     p_prove.add_argument("--constructive", action="store_true")
     p_prove.add_argument("--lean-bin", type=Path)
 
+    p_tree = sub.add_parser(
+        "tree-prove",
+        help="Multi-step Best-First / MCTS (PUCT) Lean 4 tree-search theorem prover",
+    )
+    p_tree.add_argument("--name", required=True)
+    p_tree.add_argument("--statement", required=True)
+    p_tree.add_argument("--mode", choices=["best_first", "mcts"], default="mcts")
+    p_tree.add_argument("--root", type=Path)
+    p_tree.add_argument("--import", dest="imports", action="append", default=[])
+    p_tree.add_argument("--open", dest="opens", action="append", default=[])
+    p_tree.add_argument("--max-expansions", type=int, default=24)
+    p_tree.add_argument("--max-depth", type=int, default=8)
+    p_tree.add_argument("--branch-factor", type=int, default=8)
+    p_tree.add_argument("--nexus-llm", action="store_true")
+    p_tree.add_argument("--model", default="qwen3-vl:2b-instruct")
+    p_tree.add_argument("--base-url", default="http://127.0.0.1:11434/v1")
+    p_tree.add_argument("--backend", choices=["local", "cloud"], default="local")
+    p_tree.add_argument("--key-env")
+    p_tree.add_argument("--constructive", action="store_true")
+    p_tree.add_argument("--lean-bin", type=Path)
+
     args = parser.parse_args()
     allowed = CONSTRUCTIVE_AXIOMS if getattr(args, "constructive", False) else STANDARD_AXIOMS
     bridge = LeanBridge(lean_bin=args.lean_bin, allowed_axioms=allowed)
@@ -70,6 +92,41 @@ def main() -> None:
             open_namespaces=tuple(args.opens),
         )
         res = prover.prove(ob, max_attempts=args.max_attempts)
+        print(json.dumps(res.to_dict(), indent=2, ensure_ascii=False))
+        if not res.proved:
+            sys.exit(1)
+        return
+
+    if args.cmd == "tree-prove":
+        prover = TreeSearchProver(
+            lean_root=args.root,
+            lean_bin=args.lean_bin,
+            constructive=args.constructive,
+        )
+        policy = None
+        telemetry = None
+        if args.nexus_llm:
+            policy, telemetry = make_nexus_step_policy(
+                model=args.model,
+                base_url=args.base_url,
+                backend=args.backend,
+                key_env=args.key_env,
+            )
+        ob = ProofObligation(
+            name=args.name,
+            statement=args.statement,
+            imports=tuple(args.imports),
+            open_namespaces=tuple(args.opens),
+        )
+        res = prover.prove(
+            ob,
+            mode=args.mode,
+            max_expansions=args.max_expansions,
+            max_depth=args.max_depth,
+            branch_factor=args.branch_factor,
+            policy=policy,
+            neural_telemetry=telemetry,
+        )
         print(json.dumps(res.to_dict(), indent=2, ensure_ascii=False))
         if not res.proved:
             sys.exit(1)

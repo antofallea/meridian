@@ -29,8 +29,10 @@ from axiom import (
     AxiomProver,
     LeanBridge,
     ProofObligation,
+    TreeSearchProver,
     audit_proof_strategy,
     emit_obligation,
+    make_nexus_step_policy,
     to_meridian_observations,
 )
 from concord import (
@@ -529,6 +531,59 @@ class WorldKernel:
             hint_tactics=tuple(hint_tactics or ()),
         )
         return prover.prove(ob, max_attempts=max_attempts).to_dict()
+
+    def lean_tree_prove(
+        self,
+        name: str,
+        statement: str,
+        *,
+        mode: str = "mcts",
+        imports: list[str] | None = None,
+        open_namespaces: list[str] | None = None,
+        hint_tactics: list[str] | None = None,
+        max_expansions: int = 24,
+        max_depth: int = 8,
+        branch_factor: int = 8,
+        constructive: bool = False,
+        use_nexus_llm: bool = False,
+        model: str = "qwen3-vl:2b-instruct",
+        base_url: str = "http://127.0.0.1:11434/v1",
+        backend: str = "local",
+        key_env: str | None = None,
+        lean_bin: str | Path | None = None,
+    ) -> dict[str, Any]:
+        """Run multi-step Best-First or MCTS (PUCT) Lean 4 tree search over STRATA branches."""
+        lean_root = self._resolve_lean_root() if self.spec.lean_library is not None else None
+        prover = TreeSearchProver(
+            lean_root=lean_root,
+            lean_bin=lean_bin,
+            constructive=constructive,
+        )
+        policy = None
+        telemetry = None
+        if use_nexus_llm:
+            policy, telemetry = make_nexus_step_policy(
+                model=model,
+                base_url=base_url,
+                backend=backend,
+                key_env=key_env,
+            )
+        ob = ProofObligation(
+            name=name,
+            statement=statement,
+            imports=tuple(imports or ()),
+            open_namespaces=tuple(open_namespaces or ()),
+            hint_tactics=tuple(hint_tactics or ()),
+        )
+        return prover.prove(
+            ob,
+            mode=mode,
+            max_expansions=max_expansions,
+            max_depth=max_depth,
+            branch_factor=branch_factor,
+            policy=policy,
+            neural_telemetry=telemetry,
+        ).to_dict()
 
     # --- PRISM ---
     def causal_counterfactual(self, *, evidence: dict[str, bool], do: dict[str, bool], query: Any) -> dict[str, Any]:

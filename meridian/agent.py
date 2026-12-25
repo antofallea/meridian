@@ -204,6 +204,50 @@ class MeridianAI:
             **res,
         }
 
+    def tree_prove_lean(
+        self,
+        name: str,
+        statement: str,
+        *,
+        mode: str = "mcts",
+        imports: list[str] | None = None,
+        open_namespaces: list[str] | None = None,
+        hint_tactics: list[str] | None = None,
+        max_expansions: int = 24,
+        max_depth: int = 8,
+        branch_factor: int = 8,
+        constructive: bool = False,
+        use_nexus_llm: bool = False,
+        model: str = "qwen3-vl:2b-instruct",
+        base_url: str = "http://127.0.0.1:11434/v1",
+        backend: str = "local",
+        key_env: str | None = None,
+        lean_bin: str | None = None,
+    ) -> dict[str, Any]:
+        """Run multi-step Best-First or MCTS (PUCT) Lean 4 tree search with zero hallucination."""
+        res = self.kernel.lean_tree_prove(
+            name,
+            statement,
+            mode=mode,
+            imports=imports,
+            open_namespaces=open_namespaces,
+            hint_tactics=hint_tactics,
+            max_expansions=max_expansions,
+            max_depth=max_depth,
+            branch_factor=branch_factor,
+            constructive=constructive,
+            use_nexus_llm=use_nexus_llm,
+            model=model,
+            base_url=base_url,
+            backend=backend,
+            key_env=key_env,
+            lean_bin=lean_bin,
+        )
+        return {
+            "verdict": f"LEAN4_TREE_PROVED_{mode.upper()}" if res["proved"] else "OPEN_UNPROVEN",
+            **res,
+        }
+
     def vet_action(
         self, action_name: str, *, branch: str = "main", revision: int | None = None
     ) -> dict[str, Any]:

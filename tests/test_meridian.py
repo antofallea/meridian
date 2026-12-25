@@ -90,7 +90,7 @@ class MeridianTests(unittest.TestCase):
         )
         lines = [json.loads(line) for line in proc.stdout.strip().splitlines()]
         self.assertEqual(len(lines), 3)
-        self.assertEqual(len(lines[1]["result"]["tools"]), 16)
+        self.assertEqual(len(lines[1]["result"]["tools"]), 17)
         c_payload = json.loads(lines[2]["result"]["content"][0]["text"])
         self.assertEqual(c_payload["rank_aggregation"]["kemeny_winners"], ["salvage_iris"])
 
