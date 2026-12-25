@@ -17,15 +17,30 @@ def main():
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_cert = sub.add_parser("certify", help="Output the complete 11-engine World Certificate")
+    p_cert = sub.add_parser("certify", help="Output the complete 12-engine World Certificate")
     p_cert.add_argument("world", type=Path)
     p_cert.add_argument("--criterion", choices=["maximin", "minimax_regret"], default="maximin")
     p_cert.add_argument("--budget", type=int)
+    p_cert.add_argument("--lean", action="store_true", help="Also run AXIOM Lean 4 kernel verification on attached lean_library")
+    p_cert.add_argument("--constructive", action="store_true", help="Disallow Classical.choice in Lean 4 verification")
 
     p_verd = sub.add_parser("verdict", help="Run MeridianAI World-First orchestrator verdict")
     p_verd.add_argument("world", type=Path)
     p_verd.add_argument("--criterion", choices=["maximin", "minimax_regret"], default="minimax_regret")
     p_verd.add_argument("--budget", type=int)
+
+    p_lean = sub.add_parser("lean-audit", help="Run AXIOM Lean 4 infinite-domain proof audit attached to a world")
+    p_lean.add_argument("world", type=Path)
+    p_lean.add_argument("--constructive", action="store_true")
+
+    p_prove = sub.add_parser("prove", help="Autonomously prove a Lean 4 theorem against a world's lean_library")
+    p_prove.add_argument("world", type=Path)
+    p_prove.add_argument("--name", required=True)
+    p_prove.add_argument("--statement", required=True)
+    p_prove.add_argument("--import", dest="imports", action="append", default=[])
+    p_prove.add_argument("--open", dest="opens", action="append", default=[])
+    p_prove.add_argument("--max-attempts", type=int, default=16)
+    p_prove.add_argument("--constructive", action="store_true")
 
     p_mcp = sub.add_parser("mcp", help="Run the zero-dependency stdio MCP server on a world file")
     p_mcp.add_argument("world", type=Path)
@@ -36,6 +51,31 @@ def main():
         if args.cmd == "mcp":
             serve_stdio(spec)
             return
+
+        if args.cmd == "lean-audit":
+            with MeridianAI(spec) as ai:
+                for obs in spec.raw.get("initial_observations", []):
+                    ai.ingest_observation(
+                        obs["probe"],
+                        bool(obs["answer"]),
+                        source=obs.get("source", "initial"),
+                    )
+                audit = ai.audit_lean_library(constructive=args.constructive)
+                print(json.dumps(audit, indent=2, ensure_ascii=False))
+                return
+
+        if args.cmd == "prove":
+            with MeridianAI(spec) as ai:
+                res = ai.auto_prove_lean(
+                    args.name,
+                    args.statement,
+                    imports=args.imports,
+                    open_namespaces=args.opens,
+                    max_attempts=args.max_attempts,
+                    constructive=args.constructive,
+                )
+                print(json.dumps(res, indent=2, ensure_ascii=False))
+                return
 
         if args.cmd == "verdict":
             with MeridianAI(spec) as ai:
@@ -56,7 +96,12 @@ def main():
                     bool(obs["answer"]),
                     source=obs.get("source", "initial"),
                 )
-            cert = kernel.certify(criterion=args.criterion, budget=args.budget)
+            cert = kernel.certify(
+                criterion=args.criterion,
+                budget=args.budget,
+                include_lean=args.lean,
+                lean_constructive=args.constructive,
+            )
             if spec.causal_model is not None and "causal_checks" in spec.raw:
                 cert["causal"] = {}
                 for cname, cspec in spec.raw["causal_checks"].items():

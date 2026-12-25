@@ -1,8 +1,8 @@
-# WORLD ARCHITECTURE — Complete 15-Module Blueprint for the Final AI
+# WORLD ARCHITECTURE — Complete 16-Module Blueprint for the Final AI
 
 > *"Costruire un mondo diverso, un insieme di verità e ottimalità, così che emerga un'AI diversa."*
 
-## 1. Mappa completa di tutti i 15 moduli del Mondo
+## 1. Mappa completa di tutti i 16 moduli del Mondo
 
 | # | Livello | Repository | Domanda esatta | Garanzia matematica |
 |---:|---|---|---|---|
@@ -21,11 +21,12 @@
 | 13 | **Verità Temporale & Sintesi** | `epoch` | Cosa vale *per sempre* ($AG$), qual è il piano sicuro più breve ($EF$), e quali stati sicuri ora sono *trappole* future ($\nu Z$)? | Model checking esatto $AG, EF, AF$, controesempi minimi, sintesi di controllori senza stati-trappola |
 | 14 | **Consenso Collettivo Senza Paradossi** | `concord` | Come unire più AI/esperti senza cadere nel Paradosso Discorsivo o nei cicli di Condorcet? | Aggregazione Kemeny-Hamming in $O(|\text{ROBDD}|)$, Condorcet, Kemeny-Young (DP esatta), Schulze, audit manipolabilità |
 | 15 | **Astrazione & Bisimulazione Esatta** | `quotient` | Quanto possiamo comprimere il mondo dimostrando di non perdere *nessuna* verità rilevante? | Proiezione esistenziale ROBDD ($\exists H. S$), irrilevanza decisionale, simmetrie di scambio, quoziente di bisimulazione forte ($M / {\sim}$) |
-| ★ | **Kernel Unificato + Live Soft↔Hard Bridges** | `meridian` | Come fondiamo i 15 moduli in un unico loop verificabile pronto per l'AI finale? | `WorldKernel` a 11 motori esatti, bridge live `ChronoWeave → KEEL`, `RIS → RIFT`, `WorldCertificate → NEXUS AI`, server MCP stdio a 9 tool |
+| 16 | **Dimostrazione Formale & Proof-Search su Domini Infiniti** | `axiom` *(Lean 4 Bridge + Prover)* | Un teorema vale per *tutti* gli $n \in \mathbb{N}$ senza `sorry` né assiomi nascosti — e possiamo cercarne la dimostrazione in automatico? | Kernel Lean 4 + audit `#print axioms`, loop autonomo `AxiomProver` (`STRATA` + `ChronoWeave`/LemmaMemory + `NEXUS AI`), rifiuto rigoroso di `sorryAx`/assiomi custom, 6 moduli / 59 teoremi `PvsNP` (lower bound esponenziali `PARITY` $2^{n-1}$, `PHP_n`, Time Hierarchy, Cook–Reckhow, barriere BGS/RR/AW) |
+| ★ | **Kernel Unificato + Live Soft↔Hard Bridges** | `meridian` | Come fondiamo i 16 moduli in un unico loop verificabile pronto per l'AI finale? | `WorldKernel` a 12 motori esatti, bridge live `ChronoWeave → KEEL`, `RIS → RIFT`, `Lean 4 ↔ STRATA/RIFT`, `WorldCertificate → NEXUS AI`, server MCP stdio a 16 tool |
 
 ---
 
-## 2. I 12 Invarianti di Verità per l'AI Finale
+## 2. I 13 Invarianti di Verità per l'AI Finale
 
 1. **Non-Allucinazione (`RIFT`)**: nessuna ipotesi `split` può essere spacciata per fatto; vengono esposti i due mondi testimoni minimi.
 2. **Reversibilità (`STRATA`)**: ogni credenza è versionata, ramificabile e ritirabile atomicamente.
@@ -39,3 +40,4 @@
 10. **Consenso Collettivo Coerente (`CONCORD`)**: mai aggregare più modelli/agenti con maggioranza ingenua se genera un paradosso logico o ciclico; usare consenso Kemeny/Schulze e verificare la resistenza alla manipolazione.
 11. **Compressione Senza Perdita di Verità (`QUOTIENT`)**: ogni astrazione o riduzione dello stato deve preservare esattamente le verità osservabili e temporali ($M \sim M/{\sim}$).
 12. **Separazione Soft/Hard (`MERIDIAN`)**: `RIS`, `ChronoWeave` e l'LLM in `NEXUS` propongono ipotesi, pesi di corroborazione e spiegazioni, ma **non possono mai violare un `WorldCertificate` del kernel**.
+13. **Soundness su Domini Infiniti (`AXIOM / Lean 4`)**: nessun teorema su domini infiniti (es. $\forall n \in \mathbb{N}$, classi di complessità, barriere su P vs NP) è mai promosso a verità certificata se non è type-checked dal kernel **Lean 4** con audit `#print axioms` pulito (zero `sorryAx`, zero `Lean.trustCompiler`, zero assiomi non autorizzati).

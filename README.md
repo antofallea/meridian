@@ -6,20 +6,20 @@
   </a>
   <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+" />
   <img src="https://img.shields.io/badge/Core_Deps-Zero_(Stdlib_%2B_RIFT_Stack)-00c835?style=for-the-badge" alt="Zero Third-Party Core Dependencies" />
-  <img src="https://img.shields.io/badge/Truth_Engines-11_Exact_Modules-7c3aed?style=for-the-badge" alt="11 Exact Truth Engines" />
-  <img src="https://img.shields.io/badge/MCP-Stdio_Server_(12_Tools)-0ea5e9?style=for-the-badge" alt="MCP Server" />
+  <img src="https://img.shields.io/badge/Truth_Engines-12_Exact_Modules_(incl._Lean_4)-7c3aed?style=for-the-badge" alt="12 Exact Truth Engines" />
+  <img src="https://img.shields.io/badge/MCP-Stdio_Server_(16_Tools)-0ea5e9?style=for-the-badge" alt="MCP Server" />
   <img src="https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge" alt="MIT License" />
 </p>
 
-**A World-First AI kernel uniting 11 exact mathematical truth engines with soft memory, identity, and LLM routing.**
+**A World-First AI kernel uniting 12 exact mathematical & formal truth engines (including a live Lean 4 infinite-domain proof bridge) with soft memory, identity, and LLM routing.**
 
-Instead of letting a statistical model hallucinate over a single implicit world, **MERIDIAN** compiles an explicit, verifiable world of truths, conflicts, causal laws, credal bounds, multi-agent knowledge, temporal invariants, collective consensus, and lossless abstractions — emitting a deterministic **`WorldCertificate`** and hard **Anti-Hallucination / Safety / Privacy Gates** (`MeridianAI`) that constrain any LLM or [NEXUS AI](https://github.com/antofallea/nexus-ai) route.
+Instead of letting a statistical model hallucinate over a single implicit world, **MERIDIAN** compiles an explicit, verifiable world of truths, conflicts, causal laws, credal bounds, multi-agent knowledge, temporal invariants, collective consensus, lossless abstractions, and Lean 4 infinite-domain proofs — emitting a deterministic **`WorldCertificate`** and hard **Anti-Hallucination / Safety / Privacy / Formal-Proof Gates** (`MeridianAI`) that constrain any LLM or [NEXUS AI](https://github.com/antofallea/nexus-ai) route.
 
-[Complete 15-Module Architecture & 12 Truth Invariants](WORLD_ARCHITECTURE.md)
+[Complete 16-Module Architecture & 13 Truth Invariants](WORLD_ARCHITECTURE.md)
 
 ---
 
-## The 11 Exact Symbolic Engines Merged Here
+## The 12 Exact Symbolic & Formal Engines Merged Here
 
 Built cleanly on top of the sibling [RIFT](https://github.com/antofallea/rift), [PARALLAX](https://github.com/antofallea/parallax), and [STRATA](https://github.com/antofallea/strata) stack (zero third-party runtime dependencies):
 
@@ -36,7 +36,8 @@ Built cleanly on top of the sibling [RIFT](https://github.com/antofallea/rift), 
 | **EPOCH** | What holds *forever* ($AG$), what is the shortest safe plan ($EF$), and which safe states are *traps*? | Exact temporal verification ($AG, EF, AF$), shortest counterexamples, trap-free infinite-horizon synthesis ($\nu Z$) |
 | **CONCORD** | How do multiple AIs agree without Majority or Condorcet paradoxes? | $O(|\text{ROBDD}|)$ Kemeny-Hamming judgment aggregation, Discursive Paradox detection, Condorcet, Kemeny-Young, Schulze, manipulation audit |
 | **QUOTIENT** | How small can a world be compressed without losing *any* relevant truth? | ROBDD existential projection ($\exists H. S$), decision-irrelevance, swap symmetries, strong bisimulation quotient ($M / {\sim}$) |
-| **MERIDIAN** | How do all 11 engines + soft AI (`ChronoWeave`, `RIS`, `NEXUS AI`) operate as one AI? | `WorldKernel`, `MeridianAI` orchestrator with anti-hallucination/safety/privacy gates, live Soft↔Hard bridges, 12-tool stdio MCP server |
+| **AXIOM** | Does an infinite-domain theorem hold for *all* $n \in \mathbb{N}$ without `sorry` or hidden axioms? | Live Lean 4 kernel bridge, `#print axioms` anti-cheat audit, autonomous `STRATA`+`LemmaMemory` proof-search loop, 6-module / 59-theorem `PvsNP` library (incl. exponential `PARITY` depth-2 lower bounds, `PHP_n`, Time Hierarchy, Cook–Reckhow, BGS/RR/AW barriers) |
+| **MERIDIAN** | How do all 12 engines + soft AI (`ChronoWeave`, `RIS`, `NEXUS AI`) operate as one AI? | `WorldKernel`, `MeridianAI` orchestrator with anti-hallucination/safety/privacy/formal-proof gates, live Soft↔Hard bridges, 16-tool stdio MCP server |
 
 ---
 
@@ -48,6 +49,9 @@ With sibling checkouts `rift`, `parallax`, and `strata` (or installed via `pip`)
 export PYTHONPATH=../rift:../parallax:../strata:.
 python3 -m meridian verdict examples/abyssal_station.json
 python3 -m meridian certify examples/abyssal_station.json --criterion minimax_regret
+python3 -m meridian lean-audit examples/p_vs_np_world.json
+python3 -m meridian prove examples/p_vs_np_world.json --name auto_le --statement "∀ a : Nat, a ≤ a + 2"
+python3 -m axiom verify lean/
 python3 -m unittest discover -s tests -v
 ```
 
@@ -72,20 +76,20 @@ PYTHONPATH=../rift:../parallax:../strata:. ../nexus-ai/.venv/bin/python -m unitt
 
 ---
 
-## MCP Server (stdio — 12 tools)
+## MCP Server (stdio — 16 tools)
 
 ```json
 {
   "mcpServers": {
     "meridian": {
       "command": "meridian",
-      "args": ["mcp", "/absolute/path/to/examples/abyssal_station.json"]
+      "args": ["mcp", "/absolute/path/to/examples/p_vs_np_world.json"]
     }
   }
 }
 ```
 
-Exposed tools: `world_describe`, `world_certify`, `ai_verdict`, `ai_vet_claim`, `ai_vet_action`, `world_counterfactual`, `world_control`, `world_epistemic`, `world_privacy`, `world_temporal`, `world_concord`, `world_quotient`.
+Exposed tools: `world_describe`, `world_certify`, `ai_verdict`, `ai_vet_claim`, `ai_vet_action`, `world_counterfactual`, `world_control`, `world_epistemic`, `world_privacy`, `world_temporal`, `world_concord`, `world_quotient`, `lean_verify_proof`, `lean_audit_library`, `lean_emit_obligation`, `lean_auto_prove`.
 
 ---
 

@@ -121,6 +121,89 @@ class MeridianAI:
             out["credal_bounds"] = CredalModel(snap, self.spec.credal_intervals).bounds(expr).to_dict()
         return out
 
+    def verify_lean_proof(
+        self,
+        source: str,
+        *,
+        theorems: list[str] | None = None,
+        constructive: bool = False,
+        lean_bin: str | None = None,
+    ) -> dict[str, Any]:
+        """Infinite-Domain Kernel Gate (AXIOM / Invariant #13):
+        Never certifies an infinite-domain theorem unless the Lean 4 kernel accepts it
+        with zero `sorry` and allowed axioms only.
+        """
+        rep = self.kernel.lean_verify_source(
+            source, theorems=theorems, constructive=constructive, lean_bin=lean_bin
+        )
+        return {
+            "verdict": "LEAN4_KERNEL_CERTIFIED" if rep["verified"] else f"LEAN4_REJECTED_{rep['status'].upper()}",
+            "certified": bool(rep["verified"]),
+            **rep,
+        }
+
+    def audit_lean_library(
+        self,
+        *,
+        constructive: bool = False,
+        inject_observations: bool = True,
+        branch: str = "main",
+        lean_bin: str | None = None,
+    ) -> dict[str, Any]:
+        """Verify all Lean 4 modules bound to this world and unify with finite engines."""
+        return self.kernel.audit_lean_library(
+            lean_bin=lean_bin,
+            constructive=constructive,
+            inject_observations=inject_observations,
+            branch=branch,
+        )
+
+    def emit_lean_obligation(
+        self,
+        name: str,
+        statement: str,
+        *,
+        namespace: str = "MeridianObligations",
+        imports: list[str] | None = None,
+        context_comment: str = "",
+    ) -> str:
+        """Emit a typed Lean 4 proof obligation skeleton for an unresolved claim."""
+        return self.kernel.lean_emit_obligation(
+            name,
+            statement,
+            namespace=namespace,
+            imports=imports,
+            context_comment=context_comment,
+        )
+
+    def auto_prove_lean(
+        self,
+        name: str,
+        statement: str,
+        *,
+        imports: list[str] | None = None,
+        open_namespaces: list[str] | None = None,
+        hint_tactics: list[str] | None = None,
+        max_attempts: int = 16,
+        constructive: bool = False,
+        lean_bin: str | None = None,
+    ) -> dict[str, Any]:
+        """Run the autonomous zero-hallucination AXIOM Lean 4 proof-search loop."""
+        res = self.kernel.lean_auto_prove(
+            name,
+            statement,
+            imports=imports,
+            open_namespaces=open_namespaces,
+            hint_tactics=hint_tactics,
+            max_attempts=max_attempts,
+            constructive=constructive,
+            lean_bin=lean_bin,
+        )
+        return {
+            "verdict": "LEAN4_AUTONOMOUSLY_PROVED" if res["proved"] else "OPEN_UNPROVEN",
+            **res,
+        }
+
     def vet_action(
         self, action_name: str, *, branch: str = "main", revision: int | None = None
     ) -> dict[str, Any]:

@@ -23,6 +23,16 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from axiom import (
+    CONSTRUCTIVE_AXIOMS,
+    STANDARD_AXIOMS,
+    AxiomProver,
+    LeanBridge,
+    ProofObligation,
+    audit_proof_strategy,
+    emit_obligation,
+    to_meridian_observations,
+)
 from concord import (
     Judge,
     Voter,
@@ -86,13 +96,18 @@ class WorldSpec:
     temporal_goal: Any
     council_judges: tuple[Judge, ...]
     council_voters: tuple[Voter, ...]
+    lean_library: dict[str, Any] | None
+    source_dir: Path | None
     raw: dict[str, Any]
 
 
 def load_world(source: dict[str, Any] | Path | str) -> WorldSpec:
     """Load and validate a unified MERIDIAN world specification."""
+    source_dir: Path | None = None
     if isinstance(source, (str, Path)):
-        data = loads(Path(source).read_text("utf-8"))
+        src_path = Path(source).resolve()
+        source_dir = src_path.parent
+        data = loads(src_path.read_text("utf-8"))
     elif isinstance(source, dict):
         data = source
     else:
@@ -146,6 +161,7 @@ def load_world(source: dict[str, Any] | Path | str) -> WorldSpec:
 
     council_judges = read_judges(data["judges"]) if data.get("judges") else ()
     council_voters = read_voters(data["voters"]) if data.get("voters") else ()
+    lean_library = dict(data["lean_library"]) if data.get("lean_library") else None
 
     return WorldSpec(
         title=str(data.get("title", "Untitled World")),
@@ -167,6 +183,8 @@ def load_world(source: dict[str, Any] | Path | str) -> WorldSpec:
         temporal_goal=temporal_goal,
         council_judges=council_judges,
         council_voters=council_voters,
+        lean_library=lean_library,
+        source_dir=source_dir,
         raw=data,
     )
 
@@ -278,8 +296,10 @@ class WorldKernel:
         question: str | None = None,
         criterion: str = "maximin",
         budget: int | None = None,
+        include_lean: bool = False,
+        lean_constructive: bool = False,
     ) -> dict[str, Any]:
-        """Produce a complete, deterministic World Certificate unifying all 11 exact engines."""
+        """Produce a complete, deterministic World Certificate unifying all 12 exact engines."""
         rev = self.head(branch) if revision is None else revision
         path = self.ledger.history(rev)
         spent = sum(self.spec.probes[e.probe].cost for e in path if e.probe is not None)
@@ -393,7 +413,122 @@ class WorldKernel:
                     concord_block["manipulation_audit"] = check_manipulable(self.spec.council_voters)
             cert["concord"] = concord_block
 
+        if include_lean and self.spec.lean_library is not None:
+            cert["lean_formal"] = self.audit_lean_library(
+                constructive=lean_constructive,
+                world_cert=cert,
+            )
+
         return cert
+
+    # --- AXIOM (12th Exact Engine: Lean 4 Infinite-Domain Proof Kernel) ---
+    def _resolve_lean_root(self) -> Path:
+        if self.spec.lean_library is None:
+            raise ValueError("this world declares no lean_library")
+        raw_root = Path(self.spec.lean_library["root"])
+        if raw_root.is_absolute():
+            return raw_root
+        base = self.spec.source_dir if self.spec.source_dir is not None else Path.cwd()
+        return (base / raw_root).resolve()
+
+    def audit_lean_library(
+        self,
+        *,
+        lean_bin: str | Path | None = None,
+        constructive: bool = False,
+        inject_observations: bool = False,
+        branch: str = "main",
+        world_cert: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Verify all Lean 4 theorem modules attached to this world via AXIOM."""
+        root = self._resolve_lean_root()
+        lib_cfg = self.spec.lean_library or {}
+        files_cfg = lib_cfg.get("files")
+        targets = [(root / f).resolve() for f in files_cfg] if files_cfg else None
+        allowed = CONSTRUCTIVE_AXIOMS if constructive else STANDARD_AXIOMS
+        bridge = LeanBridge(lean_bin=lean_bin, allowed_axioms=allowed)
+        reports = bridge.verify_library(root, targets=targets)
+
+        injected: list[dict[str, Any]] = []
+        if inject_observations and lib_cfg.get("theorem_to_probe"):
+            obs_list = to_meridian_observations(reports, dict(lib_cfg["theorem_to_probe"]))
+            for obs in obs_list:
+                rev = self.observe(
+                    obs["probe"],
+                    bool(obs["answer"]),
+                    source=obs["source"],
+                    branch=branch,
+                )
+                injected.append({**obs, "revision": rev})
+
+        cert_ref = world_cert if world_cert is not None else {
+            "world": self.spec.title,
+            "epistemic_status": "consistent",
+            "consistent_worlds": self.effective_snapshot(self.head(branch))[0].count,
+        }
+        audit = audit_proof_strategy(cert_ref, reports)
+        if injected:
+            audit["injected_observations"] = injected
+        return audit
+
+    def lean_verify_source(
+        self,
+        source: str,
+        *,
+        theorems: list[str] | None = None,
+        constructive: bool = False,
+        lean_bin: str | Path | None = None,
+    ) -> dict[str, Any]:
+        """Verify a standalone Lean 4 proof snippet via AXIOM (sorry/custom axioms rejected)."""
+        allowed = CONSTRUCTIVE_AXIOMS if constructive else STANDARD_AXIOMS
+        bridge = LeanBridge(lean_bin=lean_bin, allowed_axioms=allowed)
+        return bridge.verify_source(source, theorems=theorems).to_dict()
+
+    def lean_emit_obligation(
+        self,
+        name: str,
+        statement: str,
+        *,
+        namespace: str = "MeridianObligations",
+        imports: list[str] | None = None,
+        context_comment: str = "",
+    ) -> str:
+        """Emit a typed Lean 4 proof obligation skeleton for an unresolved claim."""
+        return emit_obligation(
+            name,
+            statement,
+            namespace=namespace,
+            imports=imports,
+            context_comment=context_comment,
+        )
+
+    def lean_auto_prove(
+        self,
+        name: str,
+        statement: str,
+        *,
+        imports: list[str] | None = None,
+        open_namespaces: list[str] | None = None,
+        hint_tactics: list[str] | None = None,
+        max_attempts: int = 16,
+        constructive: bool = False,
+        lean_bin: str | Path | None = None,
+    ) -> dict[str, Any]:
+        """Run the autonomous AXIOM <-> STRATA <-> LemmaMemory Lean 4 proof-search loop."""
+        lean_root = self._resolve_lean_root() if self.spec.lean_library is not None else None
+        prover = AxiomProver(
+            lean_root=lean_root,
+            lean_bin=lean_bin,
+            constructive=constructive,
+        )
+        ob = ProofObligation(
+            name=name,
+            statement=statement,
+            imports=tuple(imports or ()),
+            open_namespaces=tuple(open_namespaces or ()),
+            hint_tactics=tuple(hint_tactics or ()),
+        )
+        return prover.prove(ob, max_attempts=max_attempts).to_dict()
 
     # --- PRISM ---
     def causal_counterfactual(self, *, evidence: dict[str, bool], do: dict[str, bool], query: Any) -> dict[str, Any]:

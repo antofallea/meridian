@@ -150,6 +150,66 @@ TOOLS = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "lean_verify_proof",
+        "description": "Infinite-domain kernel gate (AXIOM): type-check a Lean 4 proof snippet and audit `#print axioms` (strictly rejects `sorry` and unauthorized axioms).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source": {"type": "string"},
+                "theorems": {"type": "array", "items": {"type": "string"}},
+                "constructive": {"type": "boolean"},
+            },
+            "required": ["source"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "lean_audit_library",
+        "description": "Verify all Lean 4 theorem modules attached to the loaded world via AXIOM and unify with the MERIDIAN World Certificate.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "constructive": {"type": "boolean"},
+                "inject_observations": {"type": "boolean"},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "lean_emit_obligation",
+        "description": "Emit a typed Lean 4 proof obligation skeleton for an unresolved MERIDIAN mathematical claim.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "statement": {"type": "string"},
+                "namespace": {"type": "string"},
+                "imports": {"type": "array", "items": {"type": "string"}},
+                "context_comment": {"type": "string"},
+            },
+            "required": ["name", "statement"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "lean_auto_prove",
+        "description": "Autonomous zero-hallucination Lean 4 proof-search loop (AXIOM <-> STRATA <-> LemmaMemory): discovers and kernel-certifies sorry-free proofs or reports OPEN_UNPROVEN.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "statement": {"type": "string"},
+                "imports": {"type": "array", "items": {"type": "string"}},
+                "open_namespaces": {"type": "array", "items": {"type": "string"}},
+                "hint_tactics": {"type": "array", "items": {"type": "string"}},
+                "max_attempts": {"type": "integer", "minimum": 1},
+                "constructive": {"type": "boolean"},
+            },
+            "required": ["name", "statement"],
+            "additionalProperties": False,
+        },
+    },
 ]
 
 
@@ -180,9 +240,10 @@ def handle_tool(spec: WorldSpec, name: str, args: dict[str, Any]) -> dict[str, A
                 "concord": bool(spec.council_judges or spec.council_voters),
                 "quotient": True,
             },
+            "lean_formal_enabled": spec.lean_library is not None,
         }
 
-    if name in ("ai_verdict", "ai_vet_claim", "ai_vet_action"):
+    if name in ("ai_verdict", "ai_vet_claim", "ai_vet_action", "lean_verify_proof", "lean_audit_library", "lean_emit_obligation", "lean_auto_prove"):
         with MeridianAI(spec) as ai:
             for obs in args.get("observations", []):
                 ai.ingest_observation(
@@ -194,7 +255,38 @@ def handle_tool(spec: WorldSpec, name: str, args: dict[str, Any]) -> dict[str, A
                 ).to_dict()
             if name == "ai_vet_claim":
                 return ai.verify_claim(args["expr"])
-            return ai.vet_action(args["action"])
+            if name == "ai_vet_action":
+                return ai.vet_action(args["action"])
+            if name == "lean_verify_proof":
+                return ai.verify_lean_proof(
+                    args["source"],
+                    theorems=args.get("theorems"),
+                    constructive=bool(args.get("constructive", False)),
+                )
+            if name == "lean_audit_library":
+                return ai.audit_lean_library(
+                    constructive=bool(args.get("constructive", False)),
+                    inject_observations=bool(args.get("inject_observations", True)),
+                )
+            if name == "lean_auto_prove":
+                return ai.auto_prove_lean(
+                    args["name"],
+                    args["statement"],
+                    imports=args.get("imports"),
+                    open_namespaces=args.get("open_namespaces"),
+                    hint_tactics=args.get("hint_tactics"),
+                    max_attempts=int(args.get("max_attempts", 16)),
+                    constructive=bool(args.get("constructive", False)),
+                )
+            return {
+                "lean_source": ai.emit_lean_obligation(
+                    args["name"],
+                    args["statement"],
+                    namespace=args.get("namespace", "MeridianObligations"),
+                    imports=args.get("imports"),
+                    context_comment=args.get("context_comment", ""),
+                )
+            }
 
     with WorldKernel(spec) as kernel:
         for obs in args.get("observations", []):

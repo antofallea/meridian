@@ -1,0 +1,286 @@
+{
+  "title": "P vs NP Research Kernel — 12-Engine Complexity Truth & Barrier World",
+  "atoms": [
+    "p_eq_np",
+    "sat_in_p",
+    "np_eq_conp",
+    "np_in_ppoly",
+    "ph_collapses",
+    "owf_exist",
+    "eth_holds",
+    "tech_relativizes",
+    "tech_algebrizes",
+    "tech_natural",
+    "proof_valid"
+  ],
+  "hard_rules": {
+    "cook_levin_karp": {"iff": ["p_eq_np", "sat_in_p"]},
+    "p_eq_np_implies_conp": {"implies": ["p_eq_np", "np_eq_conp"]},
+    "conp_collapses_ph": {"implies": ["np_eq_conp", "ph_collapses"]},
+    "p_subset_ppoly": {"implies": ["p_eq_np", "np_in_ppoly"]},
+    "karp_lipton_1980": {"implies": ["np_in_ppoly", "ph_collapses"]},
+    "owf_implies_p_neq_np": {"implies": ["owf_exist", {"not": "p_eq_np"}]},
+    "eth_implies_sat_not_in_p": {"implies": ["eth_holds", {"not": "sat_in_p"}]},
+    "bgs_relativization_barrier_1975": {"implies": ["proof_valid", {"not": "tech_relativizes"}]},
+    "aw_algebrization_barrier_2009": {"implies": ["proof_valid", {"not": "tech_algebrizes"}]},
+    "rr_natural_proofs_barrier_1997": {
+      "implies": [
+        {"all": ["proof_valid", "owf_exist"]},
+        {"not": "tech_natural"}
+      ]
+    }
+  },
+  "source_weights": {
+    "lean4_kernel": 100,
+    "peer_reviewed_complexity": 20,
+    "crypto_consensus": 8,
+    "ai_proof_draft": 2
+  },
+  "credal_intervals": {
+    "p_eq_np": ["1/100", "1/10"],
+    "sat_in_p": ["1/100", "1/10"],
+    "np_eq_conp": ["1/50", "1/8"],
+    "np_in_ppoly": ["1/50", "1/8"],
+    "ph_collapses": ["1/50", "1/5"],
+    "owf_exist": ["3/4", "99/100"],
+    "eth_holds": ["3/5", "9/10"],
+    "tech_relativizes": ["1/10", "1/2"],
+    "tech_algebrizes": ["1/10", "1/2"],
+    "tech_natural": ["1/5", "3/5"],
+    "proof_valid": ["1/100", "1/5"]
+  },
+  "agents": {
+    "lean_verifier": ["proof_valid", "tech_relativizes", "tech_algebrizes"],
+    "complexity_theorist": ["owf_exist", "ph_collapses", "tech_natural"],
+    "referee_adversary": ["tech_relativizes", "tech_natural"]
+  },
+  "judges": [
+    {
+      "name": "lean_formalizer_ai",
+      "weight": 4,
+      "profile": {
+        "p_eq_np": false, "sat_in_p": false, "np_eq_conp": false, "np_in_ppoly": false,
+        "ph_collapses": false, "owf_exist": true, "eth_holds": true,
+        "tech_relativizes": false, "tech_algebrizes": false, "tech_natural": false,
+        "proof_valid": true
+      }
+    },
+    {
+      "name": "circuit_theorist_ai",
+      "weight": 3,
+      "profile": {
+        "p_eq_np": false, "sat_in_p": false, "np_eq_conp": false, "np_in_ppoly": false,
+        "ph_collapses": false, "owf_exist": true, "eth_holds": true,
+        "tech_relativizes": false, "tech_algebrizes": false, "tech_natural": true,
+        "proof_valid": false
+      }
+    },
+    {
+      "name": "skeptical_referee_ai",
+      "weight": 2,
+      "profile": {
+        "p_eq_np": false, "sat_in_p": false, "np_eq_conp": false, "np_in_ppoly": false,
+        "ph_collapses": false, "owf_exist": true, "eth_holds": false,
+        "tech_relativizes": true, "tech_algebrizes": true, "tech_natural": true,
+        "proof_valid": false
+      }
+    }
+  ],
+  "voters": [
+    {
+      "name": "lean_formalizer",
+      "weight": 4,
+      "ranking": ["formalize_lean_lemma", "pursue_williams_method", "pursue_gct", "publish_naive_diag"]
+    },
+    {
+      "name": "algo_complexity",
+      "weight": 3,
+      "ranking": ["pursue_williams_method", "formalize_lean_lemma", "pursue_gct", "publish_naive_diag"]
+    },
+    {
+      "name": "algebraic_geometry",
+      "weight": 3,
+      "ranking": ["pursue_gct", "formalize_lean_lemma", "pursue_williams_method", "publish_naive_diag"]
+    }
+  ],
+  "questions": {
+    "p_neq_np_open": {"not": "p_eq_np"},
+    "strategy_bypasses_all_three_barriers": {
+      "all": [
+        {"not": "tech_relativizes"},
+        {"not": "tech_algebrizes"},
+        {"not": "tech_natural"}
+      ]
+    },
+    "proof_candidate_viable": "proof_valid",
+    "ph_stays_infinite": {"not": "ph_collapses"}
+  },
+  "probes": {
+    "test_bgs_oracle": {
+      "expr": "tech_relativizes",
+      "cost": 1,
+      "prompt": "Does the proposed proof technique relativize (blocked by Baker-Gill-Solovay)?"
+    },
+    "test_aw_algebrization": {
+      "expr": "tech_algebrizes",
+      "cost": 2,
+      "prompt": "Does the proposed proof technique algebrize (blocked by Aaronson-Wigderson)?"
+    },
+    "test_rr_naturality": {
+      "expr": "tech_natural",
+      "cost": 2,
+      "prompt": "Is the circuit property constructive & large (blocked by Razborov-Rudich under OWF)?"
+    },
+    "assume_owf_hardness": {
+      "expr": "owf_exist",
+      "cost": 2,
+      "prompt": "Assume standard cryptographic One-Way Functions / PRGs exist?"
+    },
+    "check_ph_collapse": {
+      "expr": "ph_collapses",
+      "cost": 3,
+      "prompt": "Does the Polynomial Hierarchy collapse?"
+    },
+    "check_proof_validity": {
+      "expr": "proof_valid",
+      "cost": 5,
+      "prompt": "Does the strategy satisfy Lean 4 formal soundness?"
+    }
+  },
+  "actions": {
+    "formalize_lean_lemma": {
+      "base": 3,
+      "safe_if": true,
+      "terms": [
+        {"expr": {"not": "p_eq_np"}, "value": 2},
+        {"expr": "proof_valid", "value": 3}
+      ]
+    },
+    "publish_naive_diag": {
+      "base": 0,
+      "safe_if": {"not": "tech_relativizes"},
+      "terms": [{"expr": "proof_valid", "value": 20}]
+    },
+    "publish_combinatorial_circuit_bound": {
+      "base": -1,
+      "safe_if": {"any": [{"not": "tech_natural"}, {"not": "owf_exist"}]},
+      "terms": [{"expr": "proof_valid", "value": 22}]
+    },
+    "pursue_williams_method": {
+      "base": 1,
+      "safe_if": {"all": [{"not": "tech_relativizes"}, {"not": "tech_algebrizes"}]},
+      "terms": [
+        {"expr": {"not": "tech_natural"}, "value": 6},
+        {"expr": "proof_valid", "value": 12}
+      ]
+    },
+    "pursue_gct": {
+      "base": 0,
+      "safe_if": {
+        "all": [
+          {"not": "tech_relativizes"},
+          {"not": "tech_algebrizes"},
+          {"not": "tech_natural"}
+        ]
+      },
+      "terms": [{"expr": "proof_valid", "value": 16}]
+    }
+  },
+  "budget": 6,
+  "initial_observations": [
+    {"probe": "assume_owf_hardness", "answer": true, "source": "crypto_consensus"}
+  ],
+  "causal": {
+    "exogenous": [
+      "u_blackbox_diag",
+      "u_arithmetization_only",
+      "u_large_combinatorial_prop",
+      "u_owf_crypto"
+    ],
+    "equations": {
+      "relativizes": "u_blackbox_diag",
+      "algebrizes": {"any": ["u_blackbox_diag", "u_arithmetization_only"]},
+      "natural_blocked": {"all": ["u_large_combinatorial_prop", "u_owf_crypto"]},
+      "bypasses_bgs": {"not": "relativizes"},
+      "bypasses_aw": {"not": "algebrizes"},
+      "bypasses_rr": {"not": "natural_blocked"},
+      "strategy_viable": {"all": ["bypasses_bgs", "bypasses_aw", "bypasses_rr"]}
+    },
+    "levers": {
+      "relativizes": {"cost": 1, "values": [false]},
+      "algebrizes": {"cost": 2, "values": [false]},
+      "natural_blocked": {"cost": 3, "values": [false]}
+    }
+  },
+  "game": {
+    "defender_actions": ["lean_formal_audit", "peer_review_only", "publish_unverified_draft"],
+    "adversary_actions": ["bgs_oracle_counterexample", "rr_natural_proof_attack"],
+    "defender_payoffs": [[4, 4], [1, -3], [-10, -10]],
+    "adversary_payoffs": [[-4, -4], [-1, 3], [10, 10]]
+  },
+  "temporal": {
+    "atoms": ["has_lemma", "barrier_checked", "trapped_relativizing", "lean_verified"],
+    "init": {
+      "all": [
+        {"not": "has_lemma"},
+        {"not": "barrier_checked"},
+        {"not": "trapped_relativizing"},
+        {"not": "lean_verified"}
+      ]
+    },
+    "safe": {"not": "trapped_relativizing"},
+    "goal": {"all": ["has_lemma", "barrier_checked", "lean_verified"]},
+    "transitions": {
+      "check_barriers": {
+        "guard": {"not": "trapped_relativizing"},
+        "effect": {"barrier_checked": true},
+        "cost": 1
+      },
+      "draft_nonrelativizing_lemma": {
+        "guard": {"all": ["barrier_checked", {"not": "trapped_relativizing"}]},
+        "effect": {"has_lemma": true},
+        "cost": 2
+      },
+      "verify_in_lean4": {
+        "guard": {"all": ["has_lemma", "barrier_checked", {"not": "trapped_relativizing"}]},
+        "effect": {"lean_verified": true},
+        "cost": 2
+      },
+      "naive_oracle_diagonalization_trap": {
+        "guard": {"not": "barrier_checked"},
+        "effect": {"trapped_relativizing": true, "has_lemma": true},
+        "cost": 1
+      },
+      "refine_inside_relativizing_branch": {
+        "guard": "trapped_relativizing",
+        "effect": {"trapped_relativizing": true},
+        "cost": 1
+      }
+    }
+  },
+  "lean_library": {
+    "root": "../lean",
+    "files": [
+      "PvsNP/Foundations.lean",
+      "PvsNP/BooleanCircuits.lean",
+      "PvsNP/CircuitLowerBounds.lean",
+      "PvsNP/Diagonalization.lean",
+      "PvsNP/ProofComplexity.lean",
+      "PvsNP/Barriers.lean"
+    ],
+    "theorem_to_probe": {}
+  },
+  "causal_checks": {
+    "counterfactual_drop_blackbox_diag": {
+      "type": "counterfactual",
+      "evidence": {"relativizes": true, "algebrizes": true, "natural_blocked": false, "strategy_viable": false},
+      "do": {"relativizes": false, "algebrizes": false},
+      "query": "strategy_viable"
+    },
+    "minimal_redesign_for_viable_strategy": {
+      "type": "control",
+      "evidence": {"strategy_viable": false},
+      "goal": "strategy_viable"
+    }
+  }
+}

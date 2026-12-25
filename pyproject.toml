@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "meridian-ai"
 version = "1.0.0"
-description = "World-First AI uniting 11 exact symbolic truth engines (RIFT, STRATA, PARALLAX, KEEL, FULCRUM, PRISM, UMBRA, VIGIL, EPOCH, CONCORD, QUOTIENT) with ChronoWeave, RIS, NEXUS AI and MCP"
+description = "World-First AI uniting 12 exact symbolic & formal truth engines (RIFT, STRATA, PARALLAX, KEEL, FULCRUM, PRISM, UMBRA, VIGIL, EPOCH, CONCORD, QUOTIENT, AXIOM/Lean 4) with ChronoWeave, RIS, NEXUS AI and MCP"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.11"
@@ -25,11 +25,13 @@ packages = [
     "epoch",
     "concord",
     "quotient",
+    "axiom",
     "meridian",
 ]
 
 [project.scripts]
 meridian = "meridian.__main__:main"
+axiom = "axiom.__main__:main"
 keel = "keel.__main__:main"
 fulcrum = "fulcrum.__main__:main"
 prism = "prism.__main__:main"
