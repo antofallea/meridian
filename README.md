@@ -1,5 +1,7 @@
 # MERIDIAN
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-antofallea-meridian-2f262477/badge.svg)](https://www.tensorblock.co/mcp/servers/github-antofallea-meridian-2f262477)
+
 <p align="left">
   <a href="https://github.com/antofallea/meridian/actions/workflows/checks.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/antofallea/meridian/checks.yml?style=for-the-badge&label=CI&logo=githubactions" alt="CI" />
