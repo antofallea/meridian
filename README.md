@@ -7,8 +7,23 @@
   <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11+" />
   <img src="https://img.shields.io/badge/Core_Deps-Zero_(Stdlib_%2B_RIFT_Stack)-00c835?style=for-the-badge" alt="Zero Third-Party Core Dependencies" />
   <img src="https://img.shields.io/badge/Truth_Engines-12_Exact_Modules_(incl._Lean_4)-7c3aed?style=for-the-badge" alt="12 Exact Truth Engines" />
-  <img src="https://img.shields.io/badge/MCP-Stdio_Server_(17_Tools)-0ea5e9?style=for-the-badge" alt="MCP Server" />
+  <img src="https://img.shields.io/badge/MCP-Stdio_Server_(17_Tools)-0ea5e9?style=for-the-badge&logo=modelcontextprotocol&logoColor=white" alt="MCP Server" />
+  <img src="https://img.shields.io/badge/Lean_4_Corpus-92_Verified_Theorems-7c3aed?style=for-the-badge&logo=lean&logoColor=white" alt="92 Lean 4 Verified Theorems" />
   <img src="https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge" alt="MIT License" />
+</p>
+
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-antofallea-meridian-2f262477/badge.svg)](https://www.tensorblock.co/mcp/servers/github-antofallea-meridian-2f262477)
+
+<p align="left">
+  <a href="https://github.com/TensorBlock/awesome-mcp-servers/pull/12455">
+    <img src="https://img.shields.io/badge/Listed_In-TensorBlock_Awesome_MCP-7c3aed?style=flat-square&logo=awesomelists&logoColor=white" alt="TensorBlock awesome-mcp-servers" />
+  </a>
+  <a href="https://github.com/abordage/awesome-mcp/pull/526">
+    <img src="https://img.shields.io/badge/Listed_In-abordage_Awesome_MCP-0ea5e9?style=flat-square&logo=awesomelists&logoColor=white" alt="abordage awesome-mcp" />
+  </a>
+  <a href="https://github.com/Sagargupta16/awesome-mcp-servers/pull/1821">
+    <img src="https://img.shields.io/badge/Listed_In-Sagargupta16_Awesome_MCP-10b981?style=flat-square&logo=awesomelists&logoColor=white" alt="Sagargupta16 awesome-mcp-servers" />
+  </a>
 </p>
 
 **A World-First AI kernel uniting 12 exact mathematical & formal truth engines (including a live Lean 4 infinite-domain proof bridge) with soft memory, identity, and LLM routing.**
