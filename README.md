@@ -41,9 +41,19 @@ Built cleanly on top of the sibling [RIFT](https://github.com/antofallea/rift), 
 
 ---
 
-## Try it
+## Install & Try it
 
-With sibling checkouts `rift`, `parallax`, and `strata` (or installed via `pip`):
+Install `meridian` and its zero-dependency core stack (`rift`, `parallax`, `strata`):
+
+```sh
+pip install \
+  git+https://github.com/antofallea/rift.git \
+  git+https://github.com/antofallea/parallax.git \
+  git+https://github.com/antofallea/strata.git \
+  git+https://github.com/antofallea/meridian.git
+```
+
+Or run directly from sibling checkouts `rift`, `parallax`, and `strata`:
 
 ```sh
 export PYTHONPATH=../rift:../parallax:../strata:.
@@ -106,7 +116,8 @@ Every exact engine is exhaustively cross-checked against brute-force truth-table
 - `EPOCH`: 60 random nondeterministic transition systems vs bounded game-tree search
 - `CONCORD`: 120 random ROBDD judgment profiles vs $2^n$ brute force + 80 random elections vs $m!$ permutations
 - `QUOTIENT`: 100 random ROBDD projections/symmetries + 60 random temporal bisimulation preservation proofs
-- `MERIDIAN`: full 11-engine loop, `MeridianAI` gates, 12-tool stdio MCP round-trip, and live `ChronoWeave` + `NEXUS AI` bridge.
+- `AXIOM`: live Lean 4.16.0 kernel verification across all 11 `lean/PvsNP/` modules (92 verified theorems, 0 `sorry`, 0 custom axioms) + Best-First & MCTS (PUCT) tree-search prover
+- `MERIDIAN`: full 12-engine loop, `MeridianAI` gates, 17-tool stdio MCP round-trip, and live `ChronoWeave` + `NEXUS AI` bridge.
 
 ## License
 
